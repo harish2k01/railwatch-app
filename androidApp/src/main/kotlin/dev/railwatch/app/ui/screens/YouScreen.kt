@@ -57,15 +57,15 @@ import dev.railwatch.shared.domain.Journey
 import dev.railwatch.shared.domain.QuietHours
 import dev.railwatch.shared.domain.Rule
 import dev.railwatch.shared.domain.ScheduleRow
-import dev.railwatch.shared.domain.hasTicket
+import dev.railwatch.shared.domain.upcoming
 import dev.railwatch.shared.domain.spendByMonth
 import dev.railwatch.shared.domain.timeOffConflicts
 
 private enum class Page(val title: String, val icon: ImageVector) {
-    Routines("Routines", RwIcons.List), TimeOff("Holidays & Leave", RwIcons.Calendar), Tickets("Tickets", RwIcons.Ticket),
+    Routines("Routines", RwIcons.List), TimeOff("Holidays & Leave", RwIcons.Calendar), Calendar("Calendar", RwIcons.Calendar),
     Stats("Stats", RwIcons.Ticket), Reminders("Reminders", RwIcons.Bell), Planning("Planning", RwIcons.Clock), Backup("Backup & Restore", RwIcons.Ticket), PhoneCal("Phone Calendar", RwIcons.Calendar), Help("Help & Tour", RwIcons.List), About("About RailWatch", RwIcons.Person), Permissions("Permissions", RwIcons.Check),
     Checklists("Checklists", RwIcons.Check), Settings("Settings", RwIcons.Clock);
-    /** Pages opened from Settings go back to Settings; the rest go back to More. */
+    /** Pages opened from Settings go back to Settings; the rest go back to You. */
     val parent: Page? get() = if (this in setOf(Reminders, Planning, Backup, PhoneCal, Permissions, Checklists)) Settings else null
 }
 
@@ -83,13 +83,13 @@ fun YouScreen(model: AppModel, editRoutine: (Rule?) -> Unit, open: (Journey) -> 
 
     val header: @Composable () -> Unit = {
         val pg = page
-        if (pg == null) LargeTitle("More")
+        if (pg == null) LargeTitle("You")
         else Row(Modifier.padding(top = 12.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(RwIcons.ChevronLeft, "Back", tint = Rw.colors.brand, modifier = Modifier.size(44.dp).clickable { page = page?.parent }.padding(8.dp))
             Text(pg.title, fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Rw.colors.text)
         }
     }
-    if (page == Page.Tickets) { TicketsScreen(model, showTicket, contentPadding, header); return }
+    if (page == Page.Calendar) { CalendarScreen(model, open, contentPadding, header); return }
 
     LazyColumn(contentPadding = contentPadding) {
         item { header() }
@@ -106,7 +106,7 @@ fun YouScreen(model: AppModel, editRoutine: (Rule?) -> Unit, open: (Journey) -> 
                             if (conflicts > 0) "trip${if (conflicts == 1) "" else "s"} on time off" else nextWeekend?.let { "days off · long weekend ${dev.railwatch.app.ui.dayMonth(it.start)}" } ?: "days off ahead", Modifier.weight(1f), alert = conflicts > 0) { page = Page.TimeOff }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Tile(Page.Tickets, p.journeys.count { hasTicket(it) }.toString(), "tickets saved", Modifier.weight(1f)) { page = Page.Tickets }
+                        Tile(Page.Calendar, upcoming(p, today).count { it.date <= dev.railwatch.shared.domain.addDays(today, 30) }.toString(), "trips in the next 30 days", Modifier.weight(1f)) { page = Page.Calendar }
                         val tripsThisYear = remember(p, today) { dev.railwatch.shared.domain.yearStats(p, today.take(4).toInt(), today).trips }
                         Tile(Page.Stats, tripsThisYear.toString(), "trips this year · ${rupees(month?.amount ?: 0.0)} this month", Modifier.weight(1f)) { page = Page.Stats }
                     }
@@ -157,7 +157,7 @@ fun YouScreen(model: AppModel, editRoutine: (Rule?) -> Unit, open: (Journey) -> 
             Page.About -> item { AboutPage() }
             Page.Permissions -> item { dev.railwatch.app.ui.PermissionsList() }
             Page.Checklists -> item { ChecklistsPage(model) }
-            Page.Tickets -> {}
+            Page.Calendar -> {}
         }
     }
     choice?.let { c ->

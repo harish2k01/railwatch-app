@@ -90,7 +90,7 @@ fun TripChecklist(j: Journey, model: AppModel) {
             Text("Add", color = if (adding.isBlank()) Rw.colors.muted else Rw.colors.brand, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(enabled = adding.isNotBlank()) { model.saveJourney(addTripItem(j, adding)); adding = "" }.padding(horizontal = 12.dp, vertical = 14.dp))
         }
-        Text("Lists live in More › Settings › Checklists.", color = Rw.colors.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
+        Text("Lists live in You › Settings › Checklists.", color = Rw.colors.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
     }
 }
 
