@@ -73,7 +73,7 @@ object TourState {
 
 /**
  * The first-run tour: welcome (or restore a backup), then one page each on booking windows, the + sheet, routines and
- * time off, after booking, and the permissions reminders need. Replayable from More › Help & Tour.
+ * time off, after booking, and the permissions reminders need. Replayable from You › Help & Tour.
  */
 @Composable
 fun Tour(restore: () -> Unit, done: (addTrip: Boolean) -> Unit) {
@@ -237,7 +237,7 @@ private fun Permissions(active: Boolean) {
     }
     val askCalendar = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
         version++
-        // Allowed: start with the first calendar; it can be changed in More › Phone Calendar.
+        // Allowed: start with the first calendar; it can be changed in You › Phone Calendar.
         if (r.values.all { it }) PhoneCalendar.calendars(context).firstOrNull()?.let { PhoneCalendar.choose(context, it.id) }
     }
     Column(Modifier.fillMaxSize().statusBarsPadding().padding(start = 24.dp, end = 24.dp, top = 64.dp)) {
@@ -272,7 +272,7 @@ internal fun Grant(icon: ImageVector, title: String, sub: String, granted: Boole
     OutlinedButton(onClick, Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = RoundedCornerShape(16.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Rw.colors.line),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = Rw.colors.text)) { Text(text, fontWeight = FontWeight.SemiBold, fontSize = 16.sp) }
 
-/** More › Permissions: what each permission is for, whether it's allowed, and a button to allow it. */
+/** You › Permissions: what each permission is for, whether it's allowed, and a button to allow it. */
 @Composable
 fun PermissionsList() {
     val context = LocalContext.current

@@ -126,8 +126,8 @@ private fun shiftMonth(m: String, by: Int): String {
     return "%04d-%02d".format(total / 12, total % 12 + 1)
 }
 
-/** The Calendar tab. */
+/** The Calendar, opened from You. */
 @Composable
-fun CalendarScreen(model: AppModel, open: (Journey) -> Unit, contentPadding: androidx.compose.foundation.layout.PaddingValues) {
-    androidx.compose.foundation.lazy.LazyColumn(contentPadding = contentPadding) { item { dev.railwatch.app.ui.components.LargeTitle("Calendar") }; item { CalendarView(model, open) } }
+fun CalendarScreen(model: AppModel, open: (Journey) -> Unit, contentPadding: androidx.compose.foundation.layout.PaddingValues, header: @Composable () -> Unit = { dev.railwatch.app.ui.components.LargeTitle("Calendar") }) {
+    androidx.compose.foundation.lazy.LazyColumn(contentPadding = contentPadding) { item { header() }; item { CalendarView(model, open) } }
 }

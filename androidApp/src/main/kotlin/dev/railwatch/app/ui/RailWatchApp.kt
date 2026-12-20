@@ -133,8 +133,8 @@ private fun AppBody(model: AppModel, shared: List<Uri>, consumeShared: () -> Uni
             Tab.Today -> TodayScreen(model, open = openJourney, showTicket = { sheet = Sheet.Pass(it.id) }, inbox = { sheet = Sheet.Inbox },
                 unread = remember(sheet) { dev.railwatch.app.data.Inbox.items(context).count { !it.read } }, newRoutine = { sheet = Sheet.Routine(null) }, seeAll = { tab = Tab.Journeys }, contentPadding = pad)
             Tab.Journeys -> JourneysScreen(model, open = openJourney, confirm = confirm, contentPadding = pad)
-            Tab.Calendar -> dev.railwatch.app.ui.screens.CalendarScreen(model, open = openJourney, contentPadding = pad)
-            Tab.More -> YouScreen(model, editRoutine = { sheet = Sheet.Routine(it) }, open = openJourney, showTicket = { sheet = Sheet.Pass(it.id) }, info = { info = it }, contentPadding = pad, editTimeOff = { sheet = Sheet.TimeOff(it) }, tour = { touring = true })
+            Tab.Tickets -> dev.railwatch.app.ui.screens.TicketsScreen(model, { sheet = Sheet.Pass(it.id) }, pad)
+            Tab.You -> YouScreen(model, editRoutine = { sheet = Sheet.Routine(it) }, open = openJourney, showTicket = { sheet = Sheet.Pass(it.id) }, info = { info = it }, contentPadding = pad, editTimeOff = { sheet = Sheet.TimeOff(it) }, tour = { touring = true })
         } }
         // Content scrolls under a strip the colour of the page, so it never runs into the status bar.
         Box(Modifier.fillMaxWidth().height(top).background(Rw.colors.ground))
@@ -168,7 +168,7 @@ private fun AppBody(model: AppModel, shared: List<Uri>, consumeShared: () -> Uni
             }
         }
     }
-    // The first-run tour (and its replay from More › Help & Tour), over everything but toasts.
+    // The first-run tour (and its replay from You › Help & Tour), over everything but toasts.
     val restore = dev.railwatch.app.ui.screens.rememberRestore(model, { info = it })
     androidx.compose.animation.AnimatedVisibility(touring, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut()) {
         Tour(restore = { TourState.markSeen(context); touring = false; restore() }) { addTrip ->

@@ -58,7 +58,7 @@ Lint errors fail CI. Fix them, don't suppress them.
 - Toasts appear above sheets (they use a popup window). Bottom sheets rather than new screens. Portrait only.
 - Accessibility: 48 dp touch targets, content descriptions on icon-only controls, text that survives large
   fonts. See `ACCESSIBILITY.md`.
-- Settings live under More › Settings. More holds the tiles, Settings, Help & Tour and About.
+- The tab bar is Today, Journeys, a centre + (add), Tickets and You, the same as the web app on phones. Settings live under You › Settings. You holds the tiles (Routines, Holidays & Leave, Calendar, Stats), Settings, Help & Tour and About.
 
 ## Data and compatibility
 
