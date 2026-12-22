@@ -146,3 +146,22 @@ fun matchesQuery(j: Journey, query: String, stationName: (String) -> String? = {
     // A month typed in full ("january") or in part ("janu") matches that month.
     return q.split(Regex("\\s+")).all { word -> hay.contains(word) || (word.length >= 3 && word.take(3) in months && word.take(3) == month) }
 }
+
+/** One day of the calendar: time off, trips travelling, and booking windows opening. */
+data class CalendarDay(val date: String, val off: Holiday?, val travel: List<Journey>, val opens: List<Journey>) {
+    val isEmpty get() = off == null && travel.isEmpty() && opens.isEmpty()
+}
+
+private val ON_CALENDAR = ACTIVE + JourneyStatus.Completed
+
+/** Every day from [from] to [to], for the Month, Week and Agenda views. */
+fun calendarDays(p: Planner, from: String, to: String): List<CalendarDay> {
+    val shown = p.journeys.filter { it.status in ON_CALENDAR }
+    val travel = shown.filter { it.date in from..to }.sortedBy { it.departure }.groupBy { it.date }
+    val opens = shown.filter { it.status == JourneyStatus.NeedsBooking }.groupBy { bookingDay(it) }
+    val off = p.holidays.associateBy { it.date }
+    return generateSequence(from) { addDays(it, 1) }.takeWhile { it <= to }.map { CalendarDay(it, off[it], travel[it].orEmpty(), opens[it].orEmpty()) }.toList()
+}
+
+/** The first day of the week [day] is in, for weeks starting on [weekStartsOn] (0 = Sunday). */
+fun weekStart(day: String, weekStartsOn: Int): String = addDays(day, -((weekday(day) - weekStartsOn + 7) % 7))

@@ -97,9 +97,9 @@ private fun actions(j: Journey, model: AppModel, confirm: (String, () -> Unit) -
     }
 }
 
-/** Search box for Journeys: stations, train, PNR, coach or a date ("12 Jan", "Jan"). */
+/** Search box for Journeys and Tickets: stations, train, PNR, coach or a date ("12 Jan", "Jan"). */
 @Composable
-private fun SearchField(query: String, change: (String) -> Unit) {
+internal fun SearchField(query: String, change: (String) -> Unit) {
     androidx.compose.material3.OutlinedTextField(query, { change(it.take(60)) }, singleLine = true,
         placeholder = { Text("Search station, train, PNR or date") },
         leadingIcon = { androidx.compose.material3.Icon(dev.railwatch.app.ui.components.RwIcons.Search, contentDescription = null, tint = Rw.colors.muted) },

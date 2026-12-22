@@ -40,6 +40,8 @@
   PNR, links the ticket to its trip (or creates one) and keeps it available offline.
 - **PNR status for every passenger.** Partly or fully cancelled tickets are flagged, and waitlisted or RAC trips
   get reminders to check again before travel.
+- **Snooze.** Hold a trip’s reminders for 30 minutes, an hour or a day, then get reminded again.
+- **Calendar** by month, week or agenda, with trips, booking windows and time off together.
 - **Live booking countdown** on the lock screen in the last 15 minutes before a window opens.
 - **Home-screen widget** showing the next thing to do: a window about to open, today's trip, trips to book.
 - **Holidays and leave.** Trips that clash with time off are flagged, and long weekends are spotted.
