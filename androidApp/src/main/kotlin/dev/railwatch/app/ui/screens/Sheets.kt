@@ -99,6 +99,7 @@ fun JourneySheet(j: Journey, model: AppModel, close: () -> Unit, confirm: (Strin
             val opens = bookingDay(j)
             Text("${if (opens <= today) "Booking Opened" else "Booking Opens"} ${shortDay(opens)} at ${bookingClock(j)}", color = Rw.colors.muted)
         }
+        SnoozeCard(j, model)
         val facts = listOfNotNull(j.trainNumber?.takeIf { it.isNotBlank() }?.let { "Train" to it }, j.coach?.let { "Coach" to it },
             listOfNotNull(j.seat, j.berth?.let(::berthLabel)).joinToString(" ").takeIf { it.isNotEmpty() }?.let { "Berth" to it },
             j.pnr.takeIf { it.isNotEmpty() }?.let { "PNR" to "••" + it.takeLast(4) })

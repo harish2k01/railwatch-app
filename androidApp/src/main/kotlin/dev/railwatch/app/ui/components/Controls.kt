@@ -57,8 +57,8 @@ fun PrimaryButton(label: String, onClick: () -> Unit, modifier: Modifier = Modif
 
 /** Secondary (surface) button. */
 @Composable
-fun SecondaryButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Box(modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp)).background(Rw.colors.surface2)
+fun SecondaryButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, color: androidx.compose.ui.graphics.Color = Rw.colors.surface2) {
+    Box(modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp)).background(color)
         .selectable(false, role = Role.Button, onClick = onClick).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
         Text(label, style = MaterialTheme.typography.titleMedium, color = Rw.colors.text)
     }

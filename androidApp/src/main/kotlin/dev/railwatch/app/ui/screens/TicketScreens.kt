@@ -29,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,19 +63,26 @@ import dev.railwatch.shared.domain.Attachment
 import dev.railwatch.shared.domain.Journey
 import dev.railwatch.shared.domain.byMonth
 import dev.railwatch.shared.domain.hasTicket
+import dev.railwatch.shared.domain.matchesQuery
 import dev.railwatch.shared.domain.tripTiming
 import dev.railwatch.shared.parsing.TicketMatch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Tickets: every journey with a stored PDF, newest trips first, by month. Tap opens the pass. */
+/** Tickets: every journey with a stored PDF, newest trips first, by month, with a search. Tap opens the pass. */
 @Composable
 fun TicketsScreen(model: AppModel, open: (Journey) -> Unit, contentPadding: PaddingValues, header: @Composable () -> Unit = { LargeTitle("Tickets") }) {
     val today = model.today
-    val list = model.planner.journeys.filter { hasTicket(it) }.sortedWith(compareByDescending<Journey> { it.date >= today }.thenBy { if (it.date >= today) it.date else "" }.thenByDescending { it.date })
+    var query by rememberSaveable { mutableStateOf("") }
+    val all = model.planner.journeys.filter { hasTicket(it) }
+    val list = all.filter { matchesQuery(it, query, model.stations::name) }.sortedWith(compareByDescending<Journey> { it.date >= today }.thenBy { if (it.date >= today) it.date else "" }.thenByDescending { it.date })
     LazyColumn(contentPadding = contentPadding) {
         item { header() }
-        if (list.isEmpty()) item {
+        if (all.isNotEmpty()) item { SearchField(query) { query = it } }
+        if (all.isNotEmpty() && list.isEmpty()) item {
+            Text("No tickets match. Try a station, train, PNR or a date like 12 Jan.", style = MaterialTheme.typography.bodyLarge, color = Rw.colors.muted, modifier = Modifier.padding(top = 24.dp, start = 4.dp))
+        }
+        if (all.isEmpty()) item {
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Rw.colors.surface).padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("No Tickets Yet", style = MaterialTheme.typography.headlineSmall, color = Rw.colors.text)
                 Text("Open the IRCTC ticket PDF in Gmail or Files, tap Share and choose RailWatch.", style = MaterialTheme.typography.bodyLarge, color = Rw.colors.muted)

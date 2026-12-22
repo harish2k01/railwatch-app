@@ -106,7 +106,9 @@ object Alarms {
             Reminder.Kind.Booking -> {
                 val opens = bookingDay(j); val today = todayIst().toString()
                 val whenText = if (opens == today) "today at ${bookingClock(j)}" else "${LocalDate.parse(opens).format(fmt)} at ${bookingClock(j)}"
-                "Booking opens $whenText" to "${j.from} → ${j.to} · $travel${if (j.bookingType == "tatkal") " · Tatkal" else ""}"
+                // After a snooze the window may already be open.
+                val isOpen = dev.railwatch.shared.domain.bookingInstant(j) <= kotlin.time.Clock.System.now()
+                (if (isOpen) "Booking is open" else "Booking opens $whenText") to "${j.from} → ${j.to} · $travel${if (j.bookingType == "tatkal") " · Tatkal" else ""}"
             }
             Reminder.Kind.Pnr -> "Check your PNR" to "${j.from} → ${j.to} · $travel · ${(j.pnrStatus?.let(::pnrSummary) ?: j.currentStatus ?: "Waitlisted")} · tap to check"
             Reminder.Kind.Countdown -> return

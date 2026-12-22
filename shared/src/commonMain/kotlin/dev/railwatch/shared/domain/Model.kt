@@ -76,6 +76,8 @@ enum class JourneyStatus {
     val checked: List<String>? = null,
     val checkSkipped: List<String>? = null,
     val checkExtra: List<String>? = null,
+    /** Reminders for this trip are held until this instant (ISO), then one is sent. Null when not snoozed. */
+    val snoozedUntil: String? = null,
 )
 
 @Serializable data class PnrPassenger(val number: Int = 1, val booking: String = "", val current: String = "", val coach: String = "", val berth: String = "")

@@ -71,6 +71,25 @@ fun pnrNudgeTimes(j: Journey, today: String): List<Instant> {
 fun countdownTime(j: Journey): Instant? =
     if (j.status == JourneyStatus.NeedsBooking) bookingInstant(j) - kotlin.time.Duration.parse("15m") else null
 
+/** Snooze choices, as on the web: 30 minutes, an hour or a day. */
+val SNOOZE_MINUTES = listOf(30, 60, 1440)
+
+/** Whether a trip has reminders worth snoozing: to cancel, or its first booking reminder is within a day or has passed. */
+fun canSnooze(p: Planner, j: Journey, today: String, now: Instant): Boolean = j.archivedAt == null && j.date >= today && when (j.status) {
+    JourneyStatus.CancellationNeeded -> p.settings.cancellationEnabled
+    JourneyStatus.NeedsBooking -> reminderTimes(p, j, today).minOrNull()?.let { it <= now + kotlin.time.Duration.parse("1d") } == true
+    else -> false
+}
+
+/** When a trip's snooze ends, while it is still running; a snooze stops counting once the trip is booked or cancelled. */
+fun snoozeEnd(j: Journey, now: Instant): Instant? =
+    if (j.status != JourneyStatus.NeedsBooking && j.status != JourneyStatus.CancellationNeeded) null
+    else j.snoozedUntil?.let { runCatching { Instant.parse(it) }.getOrNull() }?.takeIf { it > now }
+
+/** Holds a trip's reminders for [minutes]; null resumes them. */
+fun snooze(j: Journey, minutes: Int?, now: Instant): Journey =
+    j.copy(snoozedUntil = minutes?.let { (now + kotlin.time.Duration.parse("${it}m")).toString() })
+
 /** Every reminder still ahead, across all upcoming journeys, after quiet hours (countdowns ignore quiet hours: the window opens regardless). */
 fun upcomingReminders(p: Planner, today: String, now: Instant): List<Reminder> =
     upcoming(p, today).flatMap { j ->
@@ -80,7 +99,11 @@ fun upcomingReminders(p: Planner, today: String, now: Instant): List<Reminder> =
         val countdown = if (p.settings.bookingCountdown) listOfNotNull(countdownTime(j)?.let { it to Reminder.Kind.Countdown }) else emptyList()
         val tatkal = if (p.settings.pnrNudges) listOfNotNull(tatkalBackupTime(j)?.let { it to Reminder.Kind.TatkalBackup }) else emptyList()
         val pack = if (p.settings.checklistNudge && checklistLeft(p, j).isNotEmpty()) listOfNotNull(checklistNudgeTime(j)?.let { it to Reminder.Kind.Checklist }) else emptyList()
-        (main + pnr + countdown + tatkal + pack).filter { it.first > now }.map { (at, k) -> Reminder("${j.id}@$at#$k", j.id, at, k) }
+        val all = main + pnr + countdown + tatkal + pack
+        // A snoozed trip stays quiet until the snooze ends, then reminds once; later reminders keep their times.
+        val until = snoozeEnd(j, now)
+        val due = if (until == null) all else listOf(until to kind) + all.filter { it.first > until }
+        due.filter { it.first > now }.map { (at, k) -> Reminder("${j.id}@$at#$k", j.id, at, k) }
     }.sortedBy { it.at }
 /** Whether a class books Tatkal at 10:00 (AC) rather than 11:00: the ticket's Tatkal class, else the travel class. */
 fun isAcClass(j: Journey): Boolean = j.tatkalClass?.let { it != "non_ac" }

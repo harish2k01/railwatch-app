@@ -79,13 +79,20 @@ fun generateJourneys(rule: Rule, today: String, settings: Settings = Settings())
 private fun protectedOccurrence(j: Journey, today: String) =
     j.status != JourneyStatus.NeedsBooking || j.manualOverride == true || j.archivedAt != null || j.date < today
 
+/** What the person chose for one planned trip, carried onto its regenerated copy (routines are topped up on every start). */
+private fun keepChoices(new: Journey, old: Journey) = new.copy(
+    notes = old.notes, timeOffKept = old.timeOffKept, oneWay = old.oneWay, reminderOverride = old.reminderOverride, snoozedUntil = old.snoozedUntil,
+    bookingType = old.bookingType, tatkalClass = old.tatkalClass, trainOriginDate = old.trainOriginDate,
+    checked = old.checked, checkSkipped = old.checkSkipped, checkExtra = old.checkExtra,
+)
+
 /** Saves a routine and regenerates its future plans, keeping booked tickets and individually changed journeys. */
 fun saveRule(planner: Planner, rule: Rule, today: String): Planner {
     val generated = generateJourneys(rule.copy(windowDays = planner.settings.bookingWindowDays), today, planner.settings)
     val existing = planner.journeys.associateBy { it.id }
     val preserved = planner.journeys.filter { it.ruleId != rule.id || protectedOccurrence(it, today) }
     val preservedIds = preserved.map { it.id }.toSet()
-    val additions = generated.filter { it.id !in preservedIds }.map { it.copy(notes = existing[it.id]?.notes ?: "") }
+    val additions = generated.filter { it.id !in preservedIds }.map { new -> existing[new.id]?.let { keepChoices(new, it) } ?: new }
     return planner.copy(rules = planner.rules.filter { it.id != rule.id } + rule, journeys = preserved + additions)
 }
 
