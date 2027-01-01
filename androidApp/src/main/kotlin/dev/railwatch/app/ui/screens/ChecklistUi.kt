@@ -207,6 +207,8 @@ fun ChecklistsPage(model: AppModel) {
 
 /** Rules whose values are typed in. */
 private val TYPED = setOf("class", "train", "to")
+/** Rules that need at least one value. */
+private val PICKED = TYPED + setOf("routine", "route")
 
 @Composable
 private fun ChecklistEditor(list: Checklist, lists: List<Checklist>, model: AppModel, done: () -> Unit) {
@@ -218,9 +220,18 @@ private fun ChecklistEditor(list: Checklist, lists: List<Checklist>, model: AppM
     var from by remember(list.id) { mutableStateOf("") }; var to by remember(list.id) { mutableStateOf("") }
     var items by remember(list.id) { mutableStateOf(list.items) }
     var adding by remember(list.id) { mutableStateOf("") }
+    // A route typed in but not added yet counts too.
+    val typedRoute = if (from.isNotBlank() && to.isNotBlank() && from != to) listOf(routeKey(from, to)) else emptyList()
+    val picked = when (kind) {
+        "routine" -> routines
+        "route" -> (routes + typedRoute).distinct()
+        in TYPED -> values.split(",").map { it.trim().uppercase() }.filter { it.isNotEmpty() }
+        else -> emptyList()
+    }
     fun save() {
-        val v = values.split(",").map { it.trim().uppercase() }.filter { it.isNotEmpty() }
-        val updated = list.copy(name = name.trim().ifEmpty { "Checklist" }, items = items, rule = ChecklistRule(kind, when (kind) { "routine" -> routines; "route" -> routes; in TYPED -> v; else -> emptyList() }))
+        // A rule with nothing picked would match no trip, so the list keeps the rule it had.
+        val rule = if (kind in PICKED && picked.isEmpty()) list.rule else ChecklistRule(kind, picked)
+        val updated = list.copy(name = name.trim().ifEmpty { "Checklist" }, items = items, rule = rule)
         model.setChecklists(lists.map { if (it.id == list.id) updated else it }); done()
     }
     androidx.activity.compose.BackHandler { save() }
@@ -243,7 +254,7 @@ private fun ChecklistEditor(list: Checklist, lists: List<Checklist>, model: AppM
             }
             StationField("From", from, model) { from = it }
             StationField("To", to, model) { to = it }
-            if (from.isNotBlank() && to.isNotBlank() && from != to) Action("Add This Route") { routes = (routes + routeKey(from, to)).distinct(); from = ""; to = "" }
+            if (typedRoute.isNotEmpty()) Action("Add Another Route") { routes = (routes + typedRoute).distinct(); from = ""; to = "" }
         }
         if (kind in TYPED) OutlinedTextField(values, { values = it.take(80) }, singleLine = true, colors = fieldColors(), modifier = Modifier.fillMaxWidth(),
             label = { Text(when (kind) { "class" -> "Classes, e.g. SL, 2S"; "train" -> "Train numbers, e.g. 12345"; else -> "Station codes, e.g. BBB" }) })
@@ -264,7 +275,9 @@ private fun ChecklistEditor(list: Checklist, lists: List<Checklist>, model: AppM
             Text("Add", color = if (adding.isBlank()) Rw.colors.muted else Rw.colors.brand, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(enabled = adding.isNotBlank()) { items = items + adding.trim(); adding = "" }.padding(horizontal = 12.dp, vertical = 14.dp))
         }
-        PrimaryButton("Save", ::save, Modifier.fillMaxWidth())
+        val missing = kind in PICKED && picked.isEmpty()
+        if (missing) Text(when (kind) { "routine" -> "Pick a regular trip to save."; "route" -> "Pick or enter a route to save."; else -> "Enter at least one to save." }, color = Rw.colors.muted, style = MaterialTheme.typography.bodyMedium)
+        PrimaryButton("Save", ::save, Modifier.fillMaxWidth(), enabled = !missing)
         Text("Delete List", color = Rw.colors.danger, fontWeight = FontWeight.SemiBold,
             modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { model.setChecklists(lists.filter { it.id != list.id }); done() }.padding(vertical = 14.dp))
         Spacer(Modifier.height(8.dp))

@@ -2,13 +2,13 @@ package dev.railwatch.app.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,6 +29,7 @@ import dev.railwatch.shared.domain.ticketSummary
 import dev.railwatch.shared.domain.travelOnOther
 
 /** Other tickets bought for this trip, such as the waitlisted one after Tatkal came through: cancel it, or travel on it instead. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun OtherTickets(j: Journey, model: AppModel, confirm: (String, () -> Unit) -> Unit, openPdf: (String) -> Unit) {
     j.otherTickets.orEmpty().forEach { t ->
@@ -43,7 +44,7 @@ fun OtherTickets(j: Journey, model: AppModel, confirm: (String, () -> Unit) -> U
             }
             Text(listOfNotNull(ticketSummary(t).ifEmpty { null }, t.pnr.takeIf { it.isNotEmpty() }?.let { "PNR ••" + it.takeLast(4) }).joinToString(" · ").ifEmpty { "No details" },
                 color = Rw.colors.text, style = MaterialTheme.typography.bodyMedium)
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                 if (waiting) Link("Cancelled on IRCTC") { model.saveJourney(markOtherTicket(j, t.id, JourneyStatus.Cancelled)) }
                 if (t.status != JourneyStatus.Cancelled && ahead) Link("Travel on This") {
                     confirm("Travel on this ticket instead? The other one will be marked to cancel.") { model.saveJourney(travelOnOther(j, t.id) { java.util.UUID.randomUUID().toString() }) }

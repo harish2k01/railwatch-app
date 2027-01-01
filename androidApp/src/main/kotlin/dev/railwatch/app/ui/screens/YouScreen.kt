@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -99,17 +100,18 @@ fun YouScreen(model: AppModel, editRoutine: (Rule?) -> Unit, open: (Journey) -> 
         when (page) {
             null -> item { if (plan) {
                 val conflicts = timeOffConflicts(p, today).size
+                val daysOff = p.holidays.count { it.date >= today }
                 val weekends = dev.railwatch.shared.domain.longWeekends(p, today)
                 val lists = dev.railwatch.shared.domain.checklistsOf(p).size
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Tile(Page.Routines, p.rules.size.toString(), if (p.rules.isEmpty()) "Plan a regular trip" else if (p.rules.size == 1) "routine" else "routines", Modifier.weight(1f)) { page = Page.Routines }
-                        Tile(Page.TimeOff, if (conflicts > 0) conflicts.toString() else p.holidays.count { it.date >= today }.toString(),
-                            if (conflicts > 0) "trip${if (conflicts == 1) "" else "s"} on time off" else "days off ahead", Modifier.weight(1f), alert = conflicts > 0) { page = Page.TimeOff }
+                    Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Tile(Page.Routines, p.rules.size.toString(), if (p.rules.isEmpty()) "Plan a regular trip" else if (p.rules.size == 1) "routine" else "routines", Modifier.weight(1f).fillMaxHeight()) { page = Page.Routines }
+                        Tile(Page.TimeOff, (if (conflicts > 0) conflicts else daysOff).toString(),
+                            if (conflicts > 0) "trip${if (conflicts == 1) "" else "s"} on time off" else if (daysOff == 1) "day off ahead" else "days off ahead", Modifier.weight(1f).fillMaxHeight(), alert = conflicts > 0) { page = Page.TimeOff }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Tile(Page.Calendar, upcoming(p, today).count { it.date <= dev.railwatch.shared.domain.addDays(today, 30) }.toString(), "trips in the next 30 days", Modifier.weight(1f)) { page = Page.Calendar }
-                        Tile(Page.Checklists, lists.toString(), if (lists == 1) "list for before you go" else "lists for before you go", Modifier.weight(1f)) { page = Page.Checklists }
+                    Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Tile(Page.Calendar, upcoming(p, today).count { it.date <= dev.railwatch.shared.domain.addDays(today, 30) }.toString(), "trips in the next 30 days", Modifier.weight(1f).fillMaxHeight()) { page = Page.Calendar }
+                        Tile(Page.Checklists, lists.toString(), if (lists == 1) "list for before you go" else "lists for before you go", Modifier.weight(1f).fillMaxHeight()) { page = Page.Checklists }
                     }
                 }
                 if (weekends.isNotEmpty()) {
@@ -288,12 +290,12 @@ private fun Stat(label: String, value: String, modifier: Modifier) {
 private fun Tile(page: Page, value: String, sub: String, modifier: Modifier, alert: Boolean = false, onClick: () -> Unit) {
     Column(modifier.heightIn(min = 132.dp).clip(RoundedCornerShape(20.dp)).background(if (alert) Rw.colors.attentionBg else Rw.colors.surface).clickable(onClick = onClick).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Box(Modifier.size(32.dp).background(Rw.colors.brandSoft, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) { Icon(page.icon, null, tint = Rw.colors.brandSoftInk, modifier = Modifier.size(18.dp)) }
-            Text(page.title, style = MaterialTheme.typography.titleSmall, color = Rw.colors.text, modifier = Modifier.padding(start = 10.dp), maxLines = 1)
+            Text(value, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = if (alert) Rw.colors.attentionInk else Rw.colors.text, maxLines = 1)
         }
         Spacer(Modifier.size(6.dp))
-        Text(value, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = if (alert) Rw.colors.attentionInk else Rw.colors.text, maxLines = 1)
+        Text(page.title, style = MaterialTheme.typography.titleSmall, color = Rw.colors.text, maxLines = 2)
         Text(sub, style = MaterialTheme.typography.bodySmall, color = if (alert) Rw.colors.attentionInk else Rw.colors.muted, maxLines = 2)
     }
 }

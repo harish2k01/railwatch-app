@@ -1,5 +1,6 @@
 package dev.railwatch.shared.domain
 
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -48,7 +49,22 @@ class RemindersTest {
         val delivered = setOf(first.key)
         assertEquals(Instant.parse("2026-11-13T01:30:00Z"), upcomingReminders(p, "2026-11-12", early, delivered).first().at)
         assertEquals(delivered, stillAhead(delivered, early))
-        assertEquals(emptySet(), stillAhead(delivered + "damaged", Instant.parse("2026-11-12T14:31:00Z")))
+        assertEquals(emptySet(), stillAhead(delivered + "damaged", Instant.parse("2026-11-12T14:46:00Z")))
+    }
+
+    @Test fun remindersDueTogetherDontCancelEachOther() {
+        val cancel = Journey(id = "a", date = "2026-12-20", from = "AAA", to = "BBB", status = JourneyStatus.CancellationNeeded)
+        val p = Planner(journeys = listOf(cancel, cancel.copy(id = "b"))); val day = "2026-11-12"
+        val at = upcomingReminders(p, day, Instant.parse("2026-11-12T00:00:00Z")).first().at
+        val due = upcomingReminders(p, day, at - 1.minutes).filter { it.at == at }.map { it.key }.toSet()
+        assertEquals(2, due.size)
+        val (first, second) = due.toList()
+        fun left(now: Instant, shown: Set<String>) = remindersToSchedule(p, day, now, due, shown).filter { it.at == at }.map { it.key }
+        assertEquals(listOf(second), left(at + 1.minutes, setOf(first)))
+        assertEquals(emptyList(), left(at + 1.minutes, due))
+        assertEquals(emptyList(), left(at + 20.minutes, setOf(first))) // too late to be of use
+        // A trip added after its reminder time isn't reminded at once.
+        assertEquals(emptyList(), remindersToSchedule(p, day, at + 1.minutes, emptySet(), emptySet()).filter { it.at == at })
     }
 
     @Test fun quietHoursMoveToTheirEnd() {

@@ -74,7 +74,8 @@ object Alarms {
         val prefs = context.getSharedPreferences("alarms", Context.MODE_PRIVATE)
         prefs.getStringSet("keys", emptySet())!!.forEach { am.cancel(pending(context, it, null)) }
         val planner = AndroidPlannerFiles(context).read()?.let { runCatching { PlannerCodec.decode(it) }.getOrNull() } ?: return
-        val next = upcomingReminders(planner, todayIst().toString(), kotlin.time.Clock.System.now(), prefs.getStringSet("delivered", emptySet())!!).take(MAX)
+        val next = dev.railwatch.shared.domain.remindersToSchedule(planner, todayIst().toString(), kotlin.time.Clock.System.now(),
+            prefs.getStringSet("keys", emptySet())!!, prefs.getStringSet("delivered", emptySet())!!).take(MAX)
         for (r in next) {
             val pi = pending(context, r.key, r)
             val at = r.at.toEpochMilliseconds()
@@ -88,11 +89,12 @@ object Alarms {
         PhoneCalendar.syncAsync(context)
     }
 
-    /** Remembers a reminder as shown, so one that came a few minutes early isn't set again for its own time. */
-    fun delivered(context: Context, key: String) {
-        val prefs = context.getSharedPreferences("alarms", Context.MODE_PRIVATE)
-        val keep = dev.railwatch.shared.domain.stillAhead(prefs.getStringSet("delivered", emptySet())!!, kotlin.time.Clock.System.now())
-        prefs.edit().putStringSet("delivered", keep + key).apply()
+    /** Marks a reminder as shown, so it isn't set again. False if it was shown already. */
+    fun deliver(context: Context, key: String): Boolean {
+        val prefs = context.getSharedPreferences("alarms", Context.MODE_PRIVATE); val before = prefs.getStringSet("delivered", emptySet())!!
+        if (key in before) return false
+        prefs.edit().putStringSet("delivered", dev.railwatch.shared.domain.stillAhead(before, kotlin.time.Clock.System.now()) + key).apply()
+        return true
     }
 
     private fun pending(context: Context, key: String, r: Reminder?): PendingIntent {
@@ -145,10 +147,7 @@ object Alarms {
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val journey = intent.getStringExtra("journey"); val kind = intent.getStringExtra("kind")
-        if (journey != null && kind != null) {
-            Alarms.notify(context, journey, Reminder.Kind.valueOf(kind))
-            intent.getStringExtra("key")?.let { Alarms.delivered(context, it) }
-        }
+        if (journey != null && kind != null && intent.getStringExtra("key")?.let { Alarms.deliver(context, it) } != false) Alarms.notify(context, journey, Reminder.Kind.valueOf(kind))
         Alarms.reschedule(context)
     }
 }

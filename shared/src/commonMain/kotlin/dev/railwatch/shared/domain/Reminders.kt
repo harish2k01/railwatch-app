@@ -1,5 +1,6 @@
 package dev.railwatch.shared.domain
 
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import kotlinx.datetime.toLocalDateTime
 
@@ -135,9 +136,19 @@ fun upcomingReminders(p: Planner, today: String, now: Instant, delivered: Set<St
         due.filter { it.first > now }.map { (at, k) -> Reminder("${j.id}@$at#$k", j.id, at, k) }
     }.filter { it.key !in delivered }.sortedBy { it.at }
 
-/** The delivered keys worth keeping: those whose time is still ahead (later ones can't be scheduled again). */
+/** How long a reminder that was due but hasn't been shown is still worth showing. */
+private val LATE = 15.minutes
+
+/**
+ * What to schedule now: everything ahead, and any reminder in [scheduled] that came due in the last minutes without
+ * being shown yet. Each reminder that fires reschedules the rest, so two due together must not cancel each other.
+ */
+fun remindersToSchedule(p: Planner, today: String, now: Instant, scheduled: Set<String>, delivered: Set<String>): List<Reminder> =
+    upcomingReminders(p, today, now - LATE, delivered).filter { it.at > now || it.key in scheduled }
+
+/** The delivered keys worth keeping: those that [remindersToSchedule] could still bring back. */
 fun stillAhead(delivered: Set<String>, now: Instant): Set<String> =
-    delivered.filter { key -> runCatching { Instant.parse(key.substringAfterLast('@').substringBeforeLast('#')) > now }.getOrDefault(false) }.toSet()
+    delivered.filter { key -> runCatching { Instant.parse(key.substringAfterLast('@').substringBeforeLast('#')) > now - LATE }.getOrDefault(false) }.toSet()
 
 /** Whether a class books Tatkal with the AC classes: the ticket's Tatkal class, else the travel class. */
 fun isAcClass(j: Journey): Boolean = j.tatkalClass?.let { it != "non_ac" }

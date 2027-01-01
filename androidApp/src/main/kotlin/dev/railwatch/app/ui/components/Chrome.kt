@@ -78,6 +78,8 @@ private fun RowScope.TabItem(tab: Tab, selected: Tab, onSelect: (Tab) -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
         Icon(tab.icon, contentDescription = null, tint = if (on) Rw.colors.brand else Rw.colors.muted)
-        Text(tab.label, maxLines = 1, softWrap = false, style = MaterialTheme.typography.labelMedium, color = if (on) Rw.colors.text else Rw.colors.muted)
+        // Five labels share the width, so they grow with large fonts only as far as they fit.
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density, minOf(density.fontScale, 1.15f))) { Text(tab.label, maxLines = 1, softWrap = false, style = MaterialTheme.typography.labelMedium, color = if (on) Rw.colors.text else Rw.colors.muted) }
     }
 }
