@@ -53,7 +53,7 @@ class RemindersTest {
     }
 
     @Test fun remindersDueTogetherDontCancelEachOther() {
-        val cancel = Journey(id = "a", date = "2026-12-20", from = "AAA", to = "BBB", status = JourneyStatus.CancellationNeeded)
+        val cancel = Journey(id = "a", date = "2026-12-20", from = "AAA", to = "BBB", departure = "21:00", status = JourneyStatus.CancellationNeeded)
         val p = Planner(journeys = listOf(cancel, cancel.copy(id = "b"))); val day = "2026-11-12"
         val at = upcomingReminders(p, day, Instant.parse("2026-11-12T00:00:00Z")).first().at
         val due = upcomingReminders(p, day, at - 1.minutes).filter { it.at == at }.map { it.key }.toSet()
