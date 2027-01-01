@@ -123,7 +123,7 @@ object TicketParser {
         d["date"]?.let { v -> if (Regex("""^\d{2}-[A-Za-z]{3}-\d{4}$""").matches(v)) { val (day, mon, yr) = v.split("-"); d["date"] = "$yr-${(MONTHS.indexOf(mon.lowercase()) + 1).toString().padStart(2, '0')}-$day" } }
         d["date"]?.let { v -> if (Regex("""^\d{2}[-/]\d{2}[-/]\d{4}$""").matches(v)) { val (day, mon, yr) = v.split(Regex("[-/]")); d["date"] = "$yr-$mon-$day" } }
         for (k in listOf("from", "to", "trainName")) d[k]?.let { d[k] = it.replace(Regex("""[,;]\s*$"""), "").trim() }
-        // QR stations read "CHENNAI EGMORE - MS"; tickets print "MADURAI JN (MDU)": keep the code.
+        // QR stations read "NEW DELHI - NDLS"; tickets print "KANPUR CENTRAL (CNB)": keep the code.
         for (k in listOf("from", "to")) d[k]?.let { v -> Regex("""\s[-–]\s*([A-Z]{1,5})$""").first(v)?.let { d[k] = it } }
         for (k in listOf("from", "to")) d[k]?.let { v -> Regex("""\(([A-Z]{2,5})\)""").first(v)?.let { d[k] = it } }
         if (rx("""\bQuota\s*[:\-]?\s*\n?\s*(?:PREMIUM\s+)?TATKAL\b|\((?:TQ|PT)\)""").containsMatchIn(json?.toString() ?: text)) d["bookingType"] = "tatkal"

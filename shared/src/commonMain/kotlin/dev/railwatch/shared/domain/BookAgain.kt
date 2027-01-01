@@ -12,7 +12,7 @@ fun bookAgain(source: Journey, date: String, id: String, windowDays: Int): Journ
         bookingType = source.bookingType, tatkalClass = source.tatkalClass, windowDays = windowDays,
         originOffset = source.originOffset, trainOriginDate = source.trainOriginDate?.let { addDays(it, shift) },
         arrival = source.arrival, arrivalDate = source.arrivalDate?.let { addDays(it, shift) }, leg = source.leg,
-        reminderOverride = source.reminderOverride, oneWay = source.oneWay,
+        reminderOverride = source.reminderOverride, oneWay = source.oneWay, bookingRules = source.bookingRules,
     )
 }
 

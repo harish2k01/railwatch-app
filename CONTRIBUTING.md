@@ -39,12 +39,12 @@ cd railwatch-app
 
 ## Guidelines
 
-- **No personal data, ever.** Don't commit real tickets, PDFs, PNRs, names or backups. Tests use made-up
+- **No personal data, ever.** Don't commit real tickets, PDFs, PNRs, names or exported files. Tests use made-up
   values such as `1234567890`.
 - **Offline first.** Don't add analytics, ads, trackers or a server. New network calls need a clear reason
   and must only happen when the user asks.
 - **No scraping** of IRCTC or third-party railway sites. Don't automate CAPTCHAs.
-- **Copy:** Title Case for headings and buttons, plain words, and say what will happen ("Save Backup", not
+- **Copy:** Title Case for headings and buttons, plain words, and say what will happen ("Save Trip", not
   "Proceed"). The app never mentions any other RailWatch product.
 - **Accessibility:** touch targets of at least 48 dp, content descriptions on icon-only controls, and text
   that still works at large font sizes. See [ACCESSIBILITY.md](ACCESSIBILITY.md).

@@ -34,9 +34,9 @@ RailWatch connects to the internet only for these:
 | Install apps | Installing an update you chose to download (not in app-store builds) |
 | Run at startup | To restore reminders after the phone restarts |
 
-## Backups
+## Exported files
 
-**Save Backup** writes one file to a place you choose, such as Drive or Files. That file holds your
+**Export** writes one file to a place you choose, such as Drive or Files. That file holds your
 plans and ticket PDFs. Keep it somewhere private.
 
 ## Deleting your data

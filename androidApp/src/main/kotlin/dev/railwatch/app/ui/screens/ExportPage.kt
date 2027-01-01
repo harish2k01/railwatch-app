@@ -3,6 +3,7 @@ package dev.railwatch.app.ui.screens
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -28,38 +29,46 @@ import kotlinx.coroutines.withContext
 
 /** Save everything (trips, routines, time off, settings and ticket PDFs) to one file, or restore from one. */
 @Composable
-fun BackupPage(model: AppModel, info: (String) -> Unit) {
-    val context = LocalContext.current; val scope = rememberCoroutineScope()
+fun ExportPage(model: AppModel, info: (String) -> Unit) {
     var busy by remember { mutableStateOf(false) }
     val restore = rememberRestore(model, info) { busy = it }
-
-    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        uri ?: return@rememberLauncherForActivityResult
-        busy = true
-        scope.launch {
-            val msg = runCatching {
-                withContext(Dispatchers.IO) { context.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(model.backupJson().encodeToByteArray()) } }
-                "Backup saved."
-            }.getOrElse { "Couldn't save the backup." }
-            busy = false; info(msg)
-        }
-    }
-    val p = model.planner
-    val pdfs = p.journeys.sumOf { it.attachments?.size ?: 0 }
+    val export = rememberExport(model, info) { busy = it }
     Column {
-        Text("Everything in RailWatch goes into one file: ${p.journeys.size} trips, ${p.rules.size} routines, your time off, settings and $pdfs ticket PDFs. " +
-            "Keep it somewhere safe, like Drive, to bring everything back on a new phone.",
+        Text("One file holds everything: ${contents(model.planner)}, your time off, checklists and settings. Keep it somewhere private, and restore it on a new phone.",
             style = MaterialTheme.typography.bodyMedium, color = Rw.colors.muted, modifier = Modifier.padding(start = 4.dp, bottom = 12.dp))
         Grouped {
-            ListRow(if (busy) "Working…" else "Save Backup", "Choose where to save the file") { if (!busy) save.launch("railwatch-backup-${model.today}.json") }
+            ListRow(if (busy) "Working…" else "Export", "Save everything to a file you choose") { if (!busy) export() }
             RowDivider()
-            ListRow("Restore From Backup", "Replaces everything here with the file's contents") { if (!busy) restore() }
+            ListRow("Restore", "Replaces everything here with the file's contents") { if (!busy) restore() }
         }
     }
-
 }
 
-/** Picks a backup file, checks it, and asks before replacing everything. Returns the action that starts it. */
+/** "12 trips, 2 routines and 5 ticket PDFs". */
+private fun contents(p: Planner): String {
+    fun n(count: Int, one: String) = "$count $one${if (count == 1) "" else "s"}"
+    return "${n(p.journeys.size, "trip")}, ${n(p.rules.size, "routine")} and ${n(p.journeys.sumOf { it.attachments?.size ?: 0 }, "ticket PDF")}"
+}
+
+/** Asks where to save the file, then writes everything to it. Returns the action that starts it. */
+@Composable
+private fun rememberExport(model: AppModel, info: (String) -> Unit, working: (Boolean) -> Unit = {}): () -> Unit {
+    val context = LocalContext.current; val scope = rememberCoroutineScope()
+    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        uri ?: return@rememberLauncherForActivityResult
+        working(true)
+        scope.launch {
+            val msg = runCatching {
+                withContext(Dispatchers.IO) { context.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(model.exportJson().encodeToByteArray()) } }
+                "Exported."
+            }.getOrElse { "Couldn't save the file." }
+            working(false); info(msg)
+        }
+    }
+    return { save.launch("railwatch-${model.today}.json") }
+}
+
+/** Picks an exported file, checks it, and asks before replacing everything. Returns the action that starts it. */
 @Composable
 fun rememberRestore(model: AppModel, info: (String) -> Unit, working: (Boolean) -> Unit = {}): () -> Unit {
     val context = LocalContext.current; val scope = rememberCoroutineScope()
@@ -73,21 +82,24 @@ fun rememberRestore(model: AppModel, info: (String) -> Unit, working: (Boolean) 
             runCatching {
                 withContext(Dispatchers.IO) {
                     val text = context.contentResolver.openInputStream(uri)!!.use { s ->
-                        val bytes = s.readBytes(); if (bytes.size > 80_000_000) error("That backup is too large."); bytes.decodeToString()
+                        val bytes = s.readBytes(); if (bytes.size > dev.railwatch.shared.domain.MAX_EXPORT_BYTES) error("That file is over 80 MB."); bytes.decodeToString()
                     }
-                    model.readBackup(text)
+                    model.readExport(text)
                 }
             }.onSuccess { pending = it }.onFailure { info(it.message ?: "Couldn't read that file.") }
             busy(false)
         }
     }
 
+    val export = rememberExport(model, info, ::busy)
     pending?.let { b ->
         AlertDialog(onDismissRequest = { pending = null }, containerColor = Rw.colors.surface,
             title = { Text("Replace Everything?", color = Rw.colors.text) },
-            text = { Text("This backup has ${b.first.journeys.size} trips, ${b.first.rules.size} routines and ${b.second.size} ticket PDFs. What's in the app now will be replaced and can't be brought back.", color = Rw.colors.text) },
-            confirmButton = { TextButton({ model.restore(b); pending = null; info("Backup restored.") }) { Text("Replace") } },
-            dismissButton = { TextButton({ pending = null }) { Text("Cancel") } })
+            text = { Text("In the file: ${contents(b.first)}.\n\nHere now: ${contents(model.planner)}. These will be replaced, so export them first if you may want them back.", color = Rw.colors.text) },
+            confirmButton = { TextButton({
+                info(runCatching { model.restore(b) }.fold({ "Restored." }, { "Couldn't restore. Nothing was changed." })); pending = null
+            }, enabled = !busy) { Text("Replace") } },
+            dismissButton = { Row { TextButton({ pending = null }) { Text("Cancel") }; TextButton({ export() }, enabled = !busy) { Text("Export First") } } })
     }
     return { open.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }
 }

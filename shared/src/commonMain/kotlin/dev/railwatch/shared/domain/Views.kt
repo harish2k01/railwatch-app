@@ -15,6 +15,8 @@ sealed interface DoNext {
     data class OpensSoon(override val journey: Journey, val opens: String) : DoNext
     /** Marked to cancel: confirm once it's cancelled on IRCTC. */
     data class ConfirmCancel(override val journey: Journey) : DoNext
+    /** A second ticket for the trip still has to be cancelled. */
+    data class CancelSecond(override val journey: Journey, val ticket: OtherTicket) : DoNext
     /** Booked, but no ticket shared yet. */
     data class NeedsTicket(override val journey: Journey) : DoNext
     /** Two trips overlap in time. */
@@ -32,13 +34,16 @@ fun upcoming(p: Planner, today: String): List<Journey> =
 /** The next booked trip, else the next planned one. */
 fun nextTrip(p: Planner, today: String): Journey? = upcoming(p, today).let { list -> list.firstOrNull { it.status == JourneyStatus.Booked } ?: list.firstOrNull() }
 
-fun hasTicket(j: Journey) = j.attachments.orEmpty().any { it.type == "application/pdf" }
+/** The PDF of the ticket being travelled on (the newest, if it was added twice). */
+fun ticketPdf(j: Journey): Attachment? = mainFiles(j).lastOrNull { it.type == "application/pdf" }
+fun hasTicket(j: Journey) = ticketPdf(j) != null
 
 /** Today's Do next cards, most urgent first, at most [limit]. */
 fun doNext(p: Planner, today: String, limit: Int = 6, now: Instant = kotlin.time.Clock.System.now()): List<DoNext> {
     val list = upcoming(p, today)
     val cancel = list.filter { it.status == JourneyStatus.CancellationNeeded }.map { DoNext.ConfirmCancel(it) }
-    // Open only once the opening minute has passed (08:00, or 10:00 / 11:00 for Tatkal), not from midnight.
+    val second = list.filter { it.status != JourneyStatus.CancellationNeeded }.flatMap { j -> ticketsToCancel(j).take(1).map { DoNext.CancelSecond(j, it) } }
+    // Open only once the opening minute has passed (08:00, or 10:00 / 11:00 for Tatkal, unless changed), not from midnight.
     val open = list.filter { it.status == JourneyStatus.NeedsBooking && bookingInstant(it) <= now }
     // With a 60-day window most planned trips are open at once: more than two become one card.
     val book = if (open.size > 2) listOf(DoNext.BookMany(open.first(), open.size)) else open.map { DoNext.BookNow(it) }
@@ -46,7 +51,7 @@ fun doNext(p: Planner, today: String, limit: Int = 6, now: Instant = kotlin.time
     val soon = list.filter { it.status == JourneyStatus.NeedsBooking && bookingInstant(it) > now && daysBetween(today, bookingDay(it)) <= 7 }
         .sortedBy { bookingDay(it) }.map { DoNext.OpensSoon(it, bookingDay(it)) }
     val warnings = clashes(p, today).map { (a, b) -> DoNext.Clash(a, b) } + missingReturns(p, today).take(1).map { DoNext.NoReturn(it) }
-    return (cancel + warnings + book + ticket + soon).take(limit)
+    return (cancel + second + warnings + book + ticket + soon).take(limit)
 }
 
 /** The Journeys lists. */

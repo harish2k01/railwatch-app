@@ -4,8 +4,8 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * RailWatch's data, field for field the same JSON as the web app's planner (src/lib/travel-planner.ts), so a backup
- * from either opens in the other. Dates are "YYYY-MM-DD" strings and times "HH:MM" (IST), exactly as stored there.
+ * RailWatch's data, field for field the same JSON as the web app's planner (src/lib/travel-planner.ts), so an exported
+ * file from either opens in the other. Dates are "YYYY-MM-DD" strings and times "HH:MM" (IST), exactly as stored there.
  */
 @Serializable
 enum class JourneyStatus {
@@ -76,8 +76,33 @@ enum class JourneyStatus {
     val checked: List<String>? = null,
     val checkSkipped: List<String>? = null,
     val checkExtra: List<String>? = null,
+    /** Checklists added to this trip by hand, or left out of it (list ids), or no checklist at all. */
+    val checkLists: List<String>? = null,
+    val checkListsSkipped: List<String>? = null,
+    val checkOff: Boolean? = null,
+    /** Other tickets bought for the same trip, such as Tatkal taken while the first was waitlisted. Their PDFs are in [attachments]. */
+    val otherTickets: List<OtherTicket>? = null,
+    /** This trip's own cancel reminder; null uses the settings. */
+    val cancellationReminder: CancellationReminder? = null,
+    /** When booking opens, copied from the settings onto every trip; null while they are the usual times. */
+    val bookingRules: BookingRules? = null,
     /** Reminders for this trip are held until this instant (ISO), then one is sent. Null when not snoozed. */
     val snoozedUntil: String? = null,
+)
+
+/** A ticket of the same trip that isn't the one being travelled on. [status] is Booked, CancellationNeeded or Cancelled. */
+@Serializable data class OtherTicket(
+    val id: String, val status: JourneyStatus = JourneyStatus.CancellationNeeded, val pnr: String = "",
+    val trainNumber: String? = null, val trainName: String? = null, val travelClass: String? = null,
+    val coach: String? = null, val seat: String? = null, val berth: String? = null,
+    val ticketStatus: String? = null, val currentStatus: String? = null, val fare: Fare? = null, val files: List<String>? = null,
+)
+
+@Serializable data class CancellationReminder(val enabled: Boolean = true, val time: String = "09:00", val schedule: List<ScheduleRow>? = null)
+
+/** When IRCTC opens bookings (IST). IRCTC can change these, so they are settings; the advance days are bookingWindowDays. */
+@Serializable data class BookingRules(
+    val opensAt: String = "08:00", val tatkalDaysBefore: Int = 1, val tatkalAcAt: String = "10:00", val tatkalNonAcAt: String = "11:00",
 )
 
 @Serializable data class PnrPassenger(val number: Int = 1, val booking: String = "", val current: String = "", val coach: String = "", val berth: String = "")
@@ -135,8 +160,11 @@ enum class JourneyStatus {
     val tatkalNonAcSchedule: List<ScheduleRow>? = null,
     val cancellationEnabled: Boolean = true,
     val cancellationTime: String = "09:00",
+    val cancellationSchedule: List<ScheduleRow>? = null,
     val quietHours: QuietHours? = null,
     val bookingWindowDays: Int = 60,
+    /** Null while they are the usual times, so files stay as they were. */
+    val bookingRules: BookingRules? = null,
     val routineHorizonMode: String = "months",
     val routineMonthsAhead: Int = 6,
     val routineTicketCount: Int = 26,
@@ -166,5 +194,8 @@ enum class JourneyStatus {
 /** A packing list used on every trip its [rule] matches. */
 @Serializable data class Checklist(val id: String, val name: String, val items: List<String> = emptyList(), val rule: ChecklistRule = ChecklistRule())
 
-/** When a list applies: "always", "class" (values = classes), "train" (numbers), "to" (station codes), "overnight" or "tatkal". */
+/**
+ * When a list applies: "always", "manual" (only trips it is added to), "routine" (values = routine ids), "route"
+ * ("AAA>BBB", one direction), "class" (classes), "train" (numbers), "to" (station codes), "overnight" or "tatkal".
+ */
 @Serializable data class ChecklistRule(val kind: String = "always", val values: List<String> = emptyList())

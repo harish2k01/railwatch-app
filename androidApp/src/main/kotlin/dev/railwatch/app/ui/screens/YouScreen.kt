@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -63,19 +64,22 @@ import dev.railwatch.shared.domain.timeOffConflicts
 
 private enum class Page(val title: String, val icon: ImageVector) {
     Routines("Routines", RwIcons.List), TimeOff("Holidays & Leave", RwIcons.Calendar), Calendar("Calendar", RwIcons.Calendar),
-    Stats("Stats", RwIcons.Ticket), Reminders("Reminders", RwIcons.Bell), Planning("Planning", RwIcons.Clock), Backup("Backup & Restore", RwIcons.Ticket), PhoneCal("Phone Calendar", RwIcons.Calendar), Help("Help & Tour", RwIcons.List), About("About RailWatch", RwIcons.Person), Permissions("Permissions", RwIcons.Check),
+    Stats("Stats", RwIcons.Ticket), Reminders("Reminders", RwIcons.Bell), Planning("Planning", RwIcons.Clock), Transfer("Export & Restore", RwIcons.Ticket), PhoneCal("Phone Calendar", RwIcons.Calendar), Help("Help & Tour", RwIcons.List), About("About RailWatch", RwIcons.Person), Permissions("Permissions", RwIcons.Check),
     Checklists("Checklists", RwIcons.Check), Settings("Settings", RwIcons.Clock);
-    /** Pages opened from Settings go back to Settings; the rest go back to You. */
-    val parent: Page? get() = if (this in setOf(Reminders, Planning, Backup, PhoneCal, Permissions, Checklists)) Settings else null
+    /** Pages opened from Settings go back to Settings; the rest go back to You or Plan. */
+    val parent: Page? get() = if (this in setOf(Reminders, Planning, Transfer, PhoneCal, Permissions)) Settings else null
 }
 
 /** A single-choice popup, as in phone settings. */
 private data class Choice(val title: String, val options: List<Pair<String, String>>, val selected: String, val pick: (String) -> Unit)
 
-/** You: a list of setting categories; each opens its own page, and choices open as popups. */
+/**
+ * You and, with [plan], Plan: a few tiles and setting categories; each opens its own page, and choices open as popups.
+ * Plan holds what shapes the trips ahead: routines, time off, the calendar and checklists.
+ */
 @Composable
 fun YouScreen(model: AppModel, editRoutine: (Rule?) -> Unit, open: (Journey) -> Unit, showTicket: (Journey) -> Unit, info: (String) -> Unit, contentPadding: PaddingValues,
-              editTimeOff: (dev.railwatch.shared.domain.TimeOffRange?) -> Unit = {}, tour: () -> Unit = {}) {
+              editTimeOff: (dev.railwatch.shared.domain.TimeOffRange?) -> Unit = {}, tour: () -> Unit = {}, plan: Boolean = false) {
     var page by rememberSaveable { mutableStateOf<Page?>(null) }
     var choice by remember { mutableStateOf<Choice?>(null) }
     BackHandler(enabled = page != null) { page = page?.parent }
@@ -83,7 +87,7 @@ fun YouScreen(model: AppModel, editRoutine: (Rule?) -> Unit, open: (Journey) -> 
 
     val header: @Composable () -> Unit = {
         val pg = page
-        if (pg == null) LargeTitle("You")
+        if (pg == null) LargeTitle(if (plan) "Plan" else "You")
         else Row(Modifier.padding(top = 12.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(RwIcons.ChevronLeft, "Back", tint = Rw.colors.brand, modifier = Modifier.size(44.dp).clickable { page = page?.parent }.padding(8.dp))
             Text(pg.title, fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Rw.colors.text)
@@ -94,26 +98,35 @@ fun YouScreen(model: AppModel, editRoutine: (Rule?) -> Unit, open: (Journey) -> 
     LazyColumn(contentPadding = contentPadding) {
         item { header() }
         when (page) {
-            null -> item {
+            null -> item { if (plan) {
                 val conflicts = timeOffConflicts(p, today).size
-                val nextWeekend = dev.railwatch.shared.domain.longWeekends(p, today).firstOrNull()
-                val month = spendByMonth(p).firstOrNull { it.month == today.take(7) }
-                // Your travel at a glance: four tiles, each opening its own screen.
+                val daysOff = p.holidays.count { it.date >= today }
+                val weekends = dev.railwatch.shared.domain.longWeekends(p, today)
+                val lists = dev.railwatch.shared.domain.checklistsOf(p).size
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Tile(Page.Routines, p.rules.size.toString(), if (p.rules.isEmpty()) "Plan a regular trip" else if (p.rules.size == 1) "routine" else "routines", Modifier.weight(1f)) { page = Page.Routines }
-                        Tile(Page.TimeOff, if (conflicts > 0) conflicts.toString() else p.holidays.count { it.date >= today }.toString(),
-                            if (conflicts > 0) "trip${if (conflicts == 1) "" else "s"} on time off" else nextWeekend?.let { "days off · long weekend ${dev.railwatch.app.ui.dayMonth(it.start)}" } ?: "days off ahead", Modifier.weight(1f), alert = conflicts > 0) { page = Page.TimeOff }
+                    Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Tile(Page.Routines, p.rules.size.toString(), if (p.rules.isEmpty()) "Plan a regular trip" else if (p.rules.size == 1) "routine" else "routines", Modifier.weight(1f).fillMaxHeight()) { page = Page.Routines }
+                        Tile(Page.TimeOff, (if (conflicts > 0) conflicts else daysOff).toString(),
+                            if (conflicts > 0) "trip${if (conflicts == 1) "" else "s"} on time off" else if (daysOff == 1) "day off ahead" else "days off ahead", Modifier.weight(1f).fillMaxHeight(), alert = conflicts > 0) { page = Page.TimeOff }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Tile(Page.Calendar, upcoming(p, today).count { it.date <= dev.railwatch.shared.domain.addDays(today, 30) }.toString(), "trips in the next 30 days", Modifier.weight(1f)) { page = Page.Calendar }
-                        val tripsThisYear = remember(p, today) { dev.railwatch.shared.domain.yearStats(p, today.take(4).toInt(), today).trips }
-                        Tile(Page.Stats, tripsThisYear.toString(), "trips this year · ${rupees(month?.amount ?: 0.0)} this month", Modifier.weight(1f)) { page = Page.Stats }
+                    Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Tile(Page.Calendar, upcoming(p, today).count { it.date <= dev.railwatch.shared.domain.addDays(today, 30) }.toString(), "trips in the next 30 days", Modifier.weight(1f).fillMaxHeight()) { page = Page.Calendar }
+                        Tile(Page.Checklists, lists.toString(), if (lists == 1) "list for before you go" else "lists for before you go", Modifier.weight(1f).fillMaxHeight()) { page = Page.Checklists }
                     }
+                }
+                if (weekends.isNotEmpty()) {
+                    Text("LONG WEEKENDS", style = MaterialTheme.typography.labelSmall, color = Rw.colors.muted, modifier = Modifier.padding(start = 4.dp, top = 24.dp, bottom = 8.dp))
+                    LongWeekends(weekends.take(3))
+                }
+            } else {
+                val month = spendByMonth(p).firstOrNull { it.month == today.take(7) }
+                val tripsThisYear = remember(p, today) { dev.railwatch.shared.domain.yearStats(p, today.take(4).toInt(), today).trips }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Tile(Page.Stats, tripsThisYear.toString(), "trips this year · ${rupees(month?.amount ?: 0.0)} this month", Modifier.weight(1f)) { page = Page.Stats }
                 }
                 Spacer(Modifier.height(24.dp))
                 Grouped {
-                    Category(Page.Settings.icon, "Settings", "Reminders, planning, appearance, permissions, calendar and backup", alert = false) { page = Page.Settings }
+                    Category(Page.Settings.icon, "Settings", "Reminders, IRCTC booking times, appearance, permissions, export", alert = false) { page = Page.Settings }
                 }
                 Spacer(Modifier.height(16.dp))
                 Grouped {
@@ -121,7 +134,7 @@ fun YouScreen(model: AppModel, editRoutine: (Rule?) -> Unit, open: (Journey) -> 
                     RowDivider()
                     Category(Page.About.icon, "About RailWatch", "Version, developer, licence and privacy policy", alert = false) { page = Page.About }
                 }
-            }
+            } }
             Page.Settings -> item {
                 Text("ALERTS", style = MaterialTheme.typography.labelSmall, color = Rw.colors.muted, modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 8.dp))
                 Grouped {
@@ -131,11 +144,9 @@ fun YouScreen(model: AppModel, editRoutine: (Rule?) -> Unit, open: (Journey) -> 
                 }
                 Text("PLANS", style = MaterialTheme.typography.labelSmall, color = Rw.colors.muted, modifier = Modifier.padding(start = 4.dp, top = 20.dp, bottom = 8.dp))
                 Grouped {
-                    Category(Page.Planning.icon, "Planning", "How far ahead routines plan, how long tickets are kept", alert = false) { page = Page.Planning }
+                    Category(Page.Planning.icon, "Planning", "IRCTC booking times, how far ahead routines plan", alert = false) { page = Page.Planning }
                     RowDivider()
                     Category(Page.PhoneCal.icon, "Phone Calendar", "Add your trips to the calendar on this phone", alert = false) { page = Page.PhoneCal }
-                    RowDivider()
-                    Category(Page.Checklists.icon, "Checklists", "What to pack, by class, train, destination or overnight", alert = false) { page = Page.Checklists }
                 }
                 Text("APP", style = MaterialTheme.typography.labelSmall, color = Rw.colors.muted, modifier = Modifier.padding(start = 4.dp, top = 20.dp, bottom = 8.dp))
                 Grouped {
@@ -143,15 +154,15 @@ fun YouScreen(model: AppModel, editRoutine: (Rule?) -> Unit, open: (Journey) -> 
                         choice = Choice("Appearance", listOf("system" to "Match the Phone", "light" to "Light", "dark" to "Dark"), p.settings.theme) { v -> model.setSettings { it.copy(theme = v) } }
                     }
                     RowDivider()
-                    Category(Page.Backup.icon, "Backup & Restore", "Save everything to one file, or bring it back", alert = false) { page = Page.Backup }
+                    Category(Page.Transfer.icon, "Export & Restore", "Save everything to one file, or bring it back", alert = false) { page = Page.Transfer }
                 }
             }
             Page.Routines -> routines(model, editRoutine)
             Page.TimeOff -> item { TimeOffPage(model, open, info, editTimeOff) }
             Page.Stats -> item { StatsPage(model) { SpendPage(model, open) } }
             Page.Reminders -> item { RemindersPage(model) { choice = it } }
-            Page.Planning -> item { PlanningPage(model) { choice = it } }
-            Page.Backup -> item { BackupPage(model, info) }
+            Page.Planning -> item { Column { PlanningPage(model) { choice = it } } }
+            Page.Transfer -> item { ExportPage(model, info) }
             Page.PhoneCal -> item { PhoneCalendarPage(info) }
             Page.Help -> {}
             Page.About -> item { AboutPage() }
@@ -215,14 +226,14 @@ private fun LazyListScope.routines(model: AppModel, editRoutine: (Rule?) -> Unit
 @Composable
 private fun SpendPage(model: AppModel, open: (Journey) -> Unit) {
     val p = model.planner; val today = model.today
-    val paid = p.journeys.filter { it.fare != null && it.status != dev.railwatch.shared.domain.JourneyStatus.Skipped }
-    fun net(j: Journey) = j.fare!!.let { it.total - (it.refund ?: 0.0) }
+    val paid = p.journeys.filter { dev.railwatch.shared.domain.hasFare(it) && it.status != dev.railwatch.shared.domain.JourneyStatus.Skipped }
+    fun net(j: Journey) = dev.railwatch.shared.domain.tripSpend(j)
     // The last 8 months and the next 4 (booked trips already have their fares).
     val months = (7 downTo -4).map { back -> val t = today.take(4).toInt() * 12 + today.substring(5, 7).toInt() - 1 - back; "%04d-%02d".format(t / 12, t % 12 + 1) }
     val byMonth = paid.groupBy { it.date.take(7) }
     var picked by remember { mutableStateOf(today.take(7)) }
     val year = paid.filter { it.date.take(4) == today.take(4) }
-    val refunds = paid.sumOf { it.fare!!.refund ?: 0.0 }
+    val refunds = paid.sumOf { dev.railwatch.shared.domain.tripRefund(it) }
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Stat("This Year", rupees(year.sumOf(::net)), Modifier.weight(1f))
@@ -256,7 +267,7 @@ private fun SpendPage(model: AppModel, open: (Journey) -> Unit) {
                 Row(Modifier.fillMaxWidth().clickable { open(j) }.heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("${j.from} → ${j.to}", color = Rw.colors.text, style = MaterialTheme.typography.titleMedium)
-                        Text(listOfNotNull(shortDay(j.date), j.travelClass.takeIf { it.isNotBlank() }, j.fare!!.refund?.let { "refund ${rupees(it)}" }, j.status.takeIf { it == dev.railwatch.shared.domain.JourneyStatus.Cancelled }?.let { "cancelled" }).joinToString(" · "),
+                        Text(listOfNotNull(shortDay(j.date), j.travelClass.takeIf { it.isNotBlank() }, dev.railwatch.shared.domain.tripRefund(j).takeIf { it > 0 }?.let { "refund ${rupees(it)}" }, j.status.takeIf { it == dev.railwatch.shared.domain.JourneyStatus.Cancelled }?.let { "cancelled" }).joinToString(" · "),
                             color = Rw.colors.muted, style = MaterialTheme.typography.bodyMedium)
                     }
                     Text(rupees(net(j)), color = Rw.colors.text, fontWeight = FontWeight.SemiBold)
@@ -279,13 +290,27 @@ private fun Stat(label: String, value: String, modifier: Modifier) {
 private fun Tile(page: Page, value: String, sub: String, modifier: Modifier, alert: Boolean = false, onClick: () -> Unit) {
     Column(modifier.heightIn(min = 132.dp).clip(RoundedCornerShape(20.dp)).background(if (alert) Rw.colors.attentionBg else Rw.colors.surface).clickable(onClick = onClick).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Box(Modifier.size(32.dp).background(Rw.colors.brandSoft, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) { Icon(page.icon, null, tint = Rw.colors.brandSoftInk, modifier = Modifier.size(18.dp)) }
-            Text(page.title, style = MaterialTheme.typography.titleSmall, color = Rw.colors.text, modifier = Modifier.padding(start = 10.dp), maxLines = 1)
+            Text(value, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = if (alert) Rw.colors.attentionInk else Rw.colors.text, maxLines = 1)
         }
         Spacer(Modifier.size(6.dp))
-        Text(value, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = if (alert) Rw.colors.attentionInk else Rw.colors.text, maxLines = 1)
+        Text(page.title, style = MaterialTheme.typography.titleSmall, color = Rw.colors.text, maxLines = 2)
         Text(sub, style = MaterialTheme.typography.bodySmall, color = if (alert) Rw.colors.attentionInk else Rw.colors.muted, maxLines = 2)
+    }
+}
+
+private fun span(a: String, b: String) = if (a == b) shortDay(a) else "${dev.railwatch.app.ui.dayMonth(a)} – ${dev.railwatch.app.ui.dayMonth(b)}"
+
+/** Runs of three or more days off, and when booking opens for them. */
+@Composable
+private fun LongWeekends(weekends: List<dev.railwatch.shared.domain.LongWeekend>) = Grouped {
+    weekends.forEachIndexed { i, w ->
+        if (i > 0) RowDivider()
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
+            Text("${span(w.start, w.end)} · ${w.days} days", color = Rw.colors.text, fontWeight = FontWeight.SemiBold)
+            Text("${w.names.joinToString(", ")} · ${if (w.bookingOpen) "booking is open" else "book from ${shortDay(w.planBy)}"}", color = if (w.bookingOpen) Rw.colors.openInk else Rw.colors.muted, style = MaterialTheme.typography.bodyMedium)
+        }
     }
 }
 
@@ -302,7 +327,6 @@ private fun TimeOffPage(model: AppModel, open: (Journey) -> Unit, info: (String)
     val conflicts = timeOffConflicts(p, today)
     val ranges = dev.railwatch.shared.domain.timeOffRanges(p, today)
     val weekends = dev.railwatch.shared.domain.longWeekends(p, today)
-    fun span(a: String, b: String) = if (a == b) shortDay(a) else "${dev.railwatch.app.ui.dayMonth(a)} – ${dev.railwatch.app.ui.dayMonth(b)}"
     Column {
         if (conflicts.isNotEmpty()) {
             Grouped {
@@ -326,15 +350,7 @@ private fun TimeOffPage(model: AppModel, open: (Journey) -> Unit, info: (String)
         }
         if (weekends.isNotEmpty()) {
             Text("LONG WEEKENDS", style = MaterialTheme.typography.labelSmall, color = Rw.colors.muted, modifier = Modifier.padding(start = 4.dp, top = 20.dp, bottom = 8.dp))
-            Grouped {
-                weekends.take(6).forEachIndexed { i, w ->
-                    if (i > 0) RowDivider()
-                    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
-                        Text("${span(w.start, w.end)} · ${w.days} days", color = Rw.colors.text, fontWeight = FontWeight.SemiBold)
-                        Text("${w.names.joinToString(", ")} · ${if (w.bookingOpen) "booking is open" else "book from ${shortDay(w.planBy)}"}", color = if (w.bookingOpen) Rw.colors.openInk else Rw.colors.muted, style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
-            }
+            LongWeekends(weekends.take(6))
         }
         if (ranges.isNotEmpty()) {
             Text("COMING UP", style = MaterialTheme.typography.labelSmall, color = Rw.colors.muted, modifier = Modifier.padding(start = 4.dp, top = 20.dp, bottom = 8.dp))
@@ -359,13 +375,13 @@ private fun TimeOffPage(model: AppModel, open: (Journey) -> Unit, info: (String)
 
 @Composable
 private fun RemindersPage(model: AppModel, ask: (Choice) -> Unit) {
-    val s = model.planner.settings; val clock = s.reminderClock
+    val s = model.planner.settings; val irctc = dev.railwatch.shared.domain.rulesOf(s); val clock = dev.railwatch.shared.domain.clockFor(s.reminderClock, irctc.opensAt)
     val times = HALF_HOURS.map { it to it }
     fun head(t: String) = @Composable { Text(t, style = MaterialTheme.typography.labelSmall, color = Rw.colors.muted, modifier = Modifier.padding(start = 4.dp, top = 20.dp, bottom = 8.dp)) }
     fun help(t: String) = @Composable { Text(t, style = MaterialTheme.typography.bodyMedium, color = Rw.colors.muted, modifier = Modifier.padding(start = 4.dp, top = 8.dp)) }
     Column {
         // General booking: three simple reminders, or your own schedule of reminders.
-        head("GENERAL BOOKING (OPENS 08:00, ${s.bookingWindowDays} DAYS AHEAD)")()
+        head("GENERAL BOOKING (OPENS ${irctc.opensAt}, ${s.bookingWindowDays} DAYS AHEAD)")()
         // One list of reminders. Settings without a saved list start from the evening / morning / opening times.
         val rows = s.bookingSchedule ?: listOfNotNull(
             ScheduleRow(1, clock.previous_evening).takeIf { "previous_evening" in s.reminderTimes },
@@ -374,8 +390,7 @@ private fun RemindersPage(model: AppModel, ask: (Choice) -> Unit) {
         ScheduleEditor(rows) { r -> model.setSettings { it.copy(bookingSchedule = r) } }
         help("Applies to every trip unless the trip or its routine has its own reminders. Tap a day or time to change it.")()
 
-        // Tatkal opens the day before travel: 10:00 for AC classes, 11:00 for non-AC.
-        head("TATKAL (AC OPENS 10:00, NON-AC 11:00, THE DAY BEFORE)")()
+        head("TATKAL (AC OPENS ${irctc.tatkalAcAt}, NON-AC ${irctc.tatkalNonAcAt}, ${tatkalDayLabel(irctc.tatkalDaysBefore).uppercase()})")()
         Text("AC Classes", style = MaterialTheme.typography.titleMedium, color = Rw.colors.text, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
         ScheduleEditor(dev.railwatch.shared.domain.tatkalSchedule(s, false)) { rows -> model.setSettings { it.copy(tatkalSchedule = rows) } }
         Text("Non-AC Classes", style = MaterialTheme.typography.titleMedium, color = Rw.colors.text, modifier = Modifier.padding(start = 4.dp, top = 12.dp, bottom = 6.dp))
@@ -411,20 +426,39 @@ private fun RemindersPage(model: AppModel, ask: (Choice) -> Unit) {
     }
 }
 
+private fun tatkalDayLabel(days: Int) = when (days) { 0 -> "The same day"; 1 -> "The day before"; else -> "$days days before" }
+
 @Composable
 private fun PlanningPage(model: AppModel, ask: (Choice) -> Unit) {
     val s = model.planner.settings
     val keep = s.ticketRetentionDays ?: 7
+    val irctc = dev.railwatch.shared.domain.rulesOf(s); val usual = dev.railwatch.shared.domain.BookingRules()
     var editWindow by remember { mutableStateOf(false) }
-    if (editWindow) BookingWindowDialog(s.bookingWindowDays, { editWindow = false }) { model.setBookingWindow(it); editWindow = false }
+    // The time being changed: its title, its value now, and what to do with the new one.
+    var editTime by remember { mutableStateOf<Triple<String, String, (String) -> Unit>?>(null) }
+    if (editWindow) BookingWindowDialog(s.bookingWindowDays, { editWindow = false }) { model.setBookingRules(days = it); editWindow = false }
+    editTime?.let { (title, value, set) -> TimeDialog(title, value, { editTime = null }, set) }
+    Text("IRCTC BOOKING TIMES", style = MaterialTheme.typography.labelSmall, color = Rw.colors.muted, modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 8.dp))
     Grouped {
-        ValueRow("Booking Window", "${s.bookingWindowDays} days before travel",
-            "How many days before the journey IRCTC opens general booking (60 today). Changing it moves the booking day, reminders and widget for every trip you haven't booked yet. Tatkal always opens the day before.") {
-            editWindow = true
+        ValueRow("Booking Window", "${s.bookingWindowDays} days before travel") { editWindow = true }
+        RowDivider()
+        ValueRow("Booking Opens", irctc.opensAt) { editTime = Triple("Booking Opens", irctc.opensAt) { v -> model.setBookingRules(rules = irctc.copy(opensAt = v)) } }
+        RowDivider()
+        ValueRow("Tatkal Opens", tatkalDayLabel(irctc.tatkalDaysBefore)) {
+            ask(Choice("Tatkal Opens", (0..3).map { "$it" to tatkalDayLabel(it) }, "${irctc.tatkalDaysBefore}") { v -> model.setBookingRules(rules = irctc.copy(tatkalDaysBefore = v.toInt())) })
         }
         RowDivider()
+        ValueRow("Tatkal, AC Classes", irctc.tatkalAcAt) { editTime = Triple("Tatkal, AC Classes", irctc.tatkalAcAt) { v -> model.setBookingRules(rules = irctc.copy(tatkalAcAt = v)) } }
+        RowDivider()
+        ValueRow("Tatkal, Non-AC Classes", irctc.tatkalNonAcAt) { editTime = Triple("Tatkal, Non-AC Classes", irctc.tatkalNonAcAt) { v -> model.setBookingRules(rules = irctc.copy(tatkalNonAcAt = v)) } }
+    }
+    Text("Change these only if IRCTC does. Booking days, reminders and the widget follow.", style = MaterialTheme.typography.bodyMedium, color = Rw.colors.muted, modifier = Modifier.padding(start = 4.dp, top = 8.dp))
+    if (irctc != usual || s.bookingWindowDays != 60) Text("Use the Usual Times", color = Rw.colors.brand, fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { model.setBookingRules(60, usual) }.padding(horizontal = 4.dp, vertical = 14.dp))
+    Text("YOUR PLANS", style = MaterialTheme.typography.labelSmall, color = Rw.colors.muted, modifier = Modifier.padding(start = 4.dp, top = 20.dp, bottom = 8.dp))
+    Grouped {
         ValueRow("Plan Routines Ahead", "${s.routineMonthsAhead} months",
-            "Routines create their trips this far ahead, so you see every booking day and get its reminders. IRCTC opens booking ${s.bookingWindowDays} days before travel, so anything past that is just planning.") {
+            "Routines create their trips this far ahead, so you see every booking day and get its reminders. IRCTC opens booking ${s.bookingWindowDays} days before travel, so anything past that is only planning.") {
             ask(Choice("Plan Routines Ahead", listOf(1, 3, 6, 9, 12).map { "$it" to "$it month${if (it == 1) "" else "s"}" }, "${s.routineMonthsAhead}") { v -> model.setSettings { it.copy(routineMonthsAhead = v.toInt()) } })
         }
         RowDivider()

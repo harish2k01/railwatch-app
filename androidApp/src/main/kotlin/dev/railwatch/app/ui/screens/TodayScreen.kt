@@ -219,6 +219,7 @@ private fun DoCard(c: DoNext, onClick: () -> Unit) {
         is DoNext.Clash -> Quint(Rw.colors.cancelBg, Rw.colors.cancelInk, RwIcons.Clock, "Trips Overlap", "${c.other.from} → ${c.other.to} at the same time")
         is DoNext.NoReturn -> Quint(Rw.colors.attentionBg, Rw.colors.attentionInk, RwIcons.Calendar, "No Return Planned", "Back from ${c.journey.to} within 30 days?")
         is DoNext.ConfirmCancel -> Quint(Rw.colors.cancelBg, Rw.colors.cancelInk, RwIcons.Close, "Confirm cancellation", "Cancelled on IRCTC?")
+        is DoNext.CancelSecond -> Quint(Rw.colors.cancelBg, Rw.colors.cancelInk, RwIcons.Close, "Cancel Other Ticket", if (c.ticket.pnr.isEmpty()) "You have two for this trip" else "PNR ending ${c.ticket.pnr.takeLast(4)}")
         is DoNext.NeedsTicket -> Quint(Rw.colors.attentionBg, Rw.colors.attentionInk, RwIcons.Ticket, "Share the Ticket", "Then it’s one tap away")
     }
     Column(Modifier.width(168.dp).heightIn(min = 136.dp).clip(RoundedCornerShape(20.dp)).background(bg).clickable(onClick = onClick).padding(14.dp),

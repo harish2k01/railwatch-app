@@ -63,7 +63,7 @@ import java.util.UUID
 
 /** Journey sheet (canvas NativeJourneySheet): route, times, facts, progress and the actions for its state. */
 @Composable
-fun JourneySheet(j: Journey, model: AppModel, close: () -> Unit, confirm: (String, () -> Unit) -> Unit, edit: () -> Unit = {}, ticket: () -> Unit = {}, pnr: () -> Unit = {}, addTicket: (List<android.net.Uri>) -> Unit = {}, bookAgain: () -> Unit = {}) {
+fun JourneySheet(j: Journey, model: AppModel, close: () -> Unit, confirm: (String, () -> Unit) -> Unit, edit: () -> Unit = {}, ticket: () -> Unit = {}, pnr: () -> Unit = {}, addTicket: (List<android.net.Uri>) -> Unit = {}, bookAgain: () -> Unit = {}, openPdf: (String) -> Unit = {}, editLists: () -> Unit = {}) {
     val today = model.today
     val name = model.stations::name
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
@@ -82,12 +82,13 @@ fun JourneySheet(j: Journey, model: AppModel, close: () -> Unit, confirm: (Strin
             Text(listOfNotNull(name(j.from), name(j.to)).joinToString(" to "), style = MaterialTheme.typography.bodyLarge, color = Rw.colors.muted)
         }
         QuickActions(j, model, onTicket = ticket, onPnr = pnr, onEdit = edit, onAddTicket = addTicket)
+        OtherTickets(j, model, confirm, openPdf)
         // Past trips: start the same trip again for a new date.
         if (j.date < today || j.status == JourneyStatus.Completed) PrimaryButton("Book Again", bookAgain, Modifier.fillMaxWidth())
         TripWarnings(j, model)
         WaitlistedAfterChart(j, model)
         StatusTimeline(j, today)
-        TripChecklist(j, model)
+        TripChecklist(j, model, editLists)
         val times = dev.railwatch.shared.domain.tripTimes(j)
         // Departs and arrives, each with its date above the time (times come from the ticket).
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Rw.colors.surface2).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -173,10 +174,18 @@ fun TimeField(label: String, value: String, onChange: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
     PickerRow(label, value) { open = true }
     if (open) {
-        val state = rememberTimePickerState(value.take(2).toIntOrNull() ?: 8, value.drop(3).toIntOrNull() ?: 0, is24Hour = true)
-        androidx.compose.material3.AlertDialog(onDismissRequest = { open = false }, confirmButton = { TextButton({ onChange("%02d:%02d".format(state.hour, state.minute)); open = false }) { Text("Done") } },
-            dismissButton = { TextButton({ open = false }) { Text("Cancel") } }, text = { TimeInput(state) })
+        TimeDialog(label, value, { open = false }, onChange)
     }
+}
+
+/** The app's 24-hour time picker in a popup. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TimeDialog(title: String, value: String, dismiss: () -> Unit, onChange: (String) -> Unit) {
+    val state = rememberTimePickerState(value.take(2).toIntOrNull() ?: 8, value.drop(3).toIntOrNull() ?: 0, is24Hour = true)
+    androidx.compose.material3.AlertDialog(onDismissRequest = dismiss, title = { Text(title) },
+        confirmButton = { TextButton({ onChange("%02d:%02d".format(state.hour, state.minute)); dismiss() }) { Text("Done") } },
+        dismissButton = { TextButton(dismiss) { Text("Cancel") } }, text = { TimeInput(state) })
 }
 
 @Composable
@@ -202,8 +211,8 @@ fun NewJourneySheet(model: AppModel, close: () -> Unit) {
         DateField("Travel date", date, { date = it }, min = model.today)
         var reminders by remember { mutableStateOf<dev.railwatch.shared.domain.ReminderOverride?>(null) }
         if (date.isNotEmpty()) {
-            val draft = Journey(id = "", from = from, to = to, date = date, departure = time, windowDays = model.planner.settings.bookingWindowDays)
-            Text("Booking opens ${shortDay(bookingDay(draft))} at 08:00", style = MaterialTheme.typography.bodyMedium, color = Rw.colors.muted)
+            val draft = Journey(id = "", from = from, to = to, date = date, departure = time, windowDays = model.planner.settings.bookingWindowDays, bookingRules = model.planner.settings.bookingRules)
+            Text("Booking opens ${shortDay(bookingDay(draft))} at ${bookingClock(draft)}", style = MaterialTheme.typography.bodyMedium, color = Rw.colors.muted)
             JourneyReminders(model.planner, draft, reminders, model.today) { reminders = it }
         }
         PrimaryButton("Save Journey", {

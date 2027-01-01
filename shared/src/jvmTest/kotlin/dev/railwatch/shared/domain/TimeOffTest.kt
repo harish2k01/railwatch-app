@@ -18,7 +18,7 @@ class TimeOffTest {
     }
 
     @Test fun conflictsAreOpenTripsOnUpcomingTimeOffUnlessKept() {
-        val a = Journey(id = "a", from = "MDU", to = "MS", date = "2026-12-25", departure = "22:00")
+        val a = Journey(id = "a", from = "CNB", to = "NDLS", date = "2026-12-25", departure = "22:00")
         val p = Planner(journeys = listOf(a, a.copy(id = "b", timeOffKept = true), a.copy(id = "c", status = JourneyStatus.Skipped), a.copy(id = "d", date = "2026-12-24")),
             holidays = listOf(Holiday("h", "Christmas", "2026-12-25", "company")))
         assertEquals(listOf("a"), timeOffConflicts(p, "2026-11-12").map { it.id })
@@ -31,7 +31,7 @@ class TimeOffTest {
     }
 
     @Test fun spendIsFareLessRefundByMonth() {
-        val j = Journey(id = "a", from = "MDU", to = "MS", date = "2026-11-17", departure = "23:10", status = JourneyStatus.Booked, fare = Fare(total = 352.25))
+        val j = Journey(id = "a", from = "CNB", to = "NDLS", date = "2026-11-17", departure = "23:10", status = JourneyStatus.Booked, fare = Fare(total = 352.25))
         val p = Planner(journeys = listOf(j, j.copy(id = "b", status = JourneyStatus.Cancelled, fare = Fare(total = 400.0, refund = 300.0)), j.copy(id = "c", date = "2026-12-01")))
         assertEquals(listOf(Spend("2026-12", 352.25, 1), Spend("2026-11", 452.25, 2)), spendByMonth(p))
     }

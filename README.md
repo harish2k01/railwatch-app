@@ -33,11 +33,13 @@
 ## Features
 
 - **Booking windows, worked out for you.** For every trip, RailWatch knows the day and minute booking opens,
-  for both general and Tatkal (AC and non-AC), and reminds you before it does.
-- **Routines.** Set a regular trip once, for example every Friday from Madurai to Chennai, and RailWatch plans
+  for both general and Tatkal (AC and non-AC), and reminds you before it does. If IRCTC changes the days or times,
+  change them in the settings.
+- **Routines.** Set a regular trip once, for example every Friday from Kanpur to Delhi, and RailWatch plans
   each journey months ahead.
 - **Tickets.** Share an IRCTC PDF to RailWatch or pick it from Files. It reads the train, coach, berth, fare and
-  PNR, links the ticket to its trip (or creates one) and keeps it available offline.
+  PNR, links the ticket to its trip (or creates one) and keeps it available offline. A second ticket for the same trip is
+  kept beside the first, with a daily reminder until you cancel the one you won’t use.
 - **PNR status for every passenger.** Partly or fully cancelled tickets are flagged, and waitlisted or RAC trips
   get reminders to check again before travel.
 - **Snooze.** Hold a trip’s reminders for 30 minutes, an hour or a day, then get reminded again.
@@ -45,10 +47,11 @@
 - **Live booking countdown** on the lock screen in the last 15 minutes before a window opens.
 - **Home-screen widget** showing the next thing to do: a window about to open, today's trip, trips to book.
 - **Holidays and leave.** Trips that clash with time off are flagged, and long weekends are spotted.
-- **Checklists** for each trip, built from your own lists by class, train, destination or overnight, with a reminder the evening before.
+- **Checklists** for each trip, built from your own lists: for every trip, a regular trip, a route, a class, a train or
+  overnight travel. Add, leave out or skip a list on any trip, and get a reminder the evening before.
 - **Stats**: your year in trains, Tatkal and booking streaks, records, and spending.
 - **Phone calendar sync**, a notifications inbox, and a light and dark theme.
-- **Backup and restore**: everything, ticket PDFs included, in one file.
+- **Export and restore**: everything, ticket PDFs included, in one file.
 
 ## Private by design
 

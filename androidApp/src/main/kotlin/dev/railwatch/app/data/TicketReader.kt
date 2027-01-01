@@ -33,7 +33,7 @@ class TicketFiles(private val context: Context) {
     fun save(uri: Uri): Attachment? {
         val name = context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null } ?: "ticket.pdf"
         val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return null
-        if (bytes.size > 10 * 1024 * 1024 || bytes.size < 5 || !bytes.copyOfRange(0, minOf(1024, bytes.size)).decodeToString().contains("%PDF-")) return null
+        if (bytes.size > dev.railwatch.shared.domain.MAX_TICKET_BYTES || bytes.size < 5 || !bytes.copyOfRange(0, minOf(1024, bytes.size)).decodeToString().contains("%PDF-")) return null
         val id = UUID.randomUUID().toString()
         file(id).writeBytes(bytes)
         return Attachment(id = id, name = name.take(255), type = "application/pdf", size = bytes.size.toLong(), createdAt = Instant.now().toString())

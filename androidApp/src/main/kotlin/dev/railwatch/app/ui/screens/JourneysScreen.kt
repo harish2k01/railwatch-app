@@ -51,7 +51,7 @@ fun JourneysScreen(model: AppModel, open: (Journey) -> Unit, confirm: (String, (
         else journeyList(planner, today, list)
     }
     LazyColumn(contentPadding = contentPadding) {
-        item { LargeTitle("Journeys") }
+        item { LargeTitle("Trips") }
         item { SearchField(query) { query = it } }
         if (searching) item {
             Text("${items.size} trip${if (items.size == 1) "" else "s"} found", style = MaterialTheme.typography.bodyMedium, color = Rw.colors.muted, modifier = Modifier.padding(start = 4.dp, top = 4.dp))

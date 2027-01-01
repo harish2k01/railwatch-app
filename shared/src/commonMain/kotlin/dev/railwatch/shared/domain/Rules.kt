@@ -20,10 +20,27 @@ private fun dayOfMonth(day: String) = LocalDate.parse(day).dayOfMonth
 private fun monthNumber(day: String) = LocalDate.parse(day).monthNumber
 private fun year(day: String) = LocalDate.parse(day).year
 
-/** Quota-specific booking opening time in IST: 08:00 normal, Tatkal 10:00 (AC) or 11:00 (non-AC). */
-fun bookingClock(j: Journey): String = if (j.bookingType == "tatkal") (if (j.tatkalClass == "non_ac") "11:00" else "10:00") else "08:00"
-/** The day booking opens: Tatkal the day before the train starts, otherwise the advance window before travel. */
-fun bookingDay(j: Journey): String = if (j.bookingType == "tatkal") addDays(j.trainOriginDate ?: j.date, -1) else addDays(j.date, -j.windowDays)
+private val USUAL_RULES = BookingRules()
+fun rulesOf(j: Journey): BookingRules = j.bookingRules ?: USUAL_RULES
+fun rulesOf(s: Settings): BookingRules = s.bookingRules ?: USUAL_RULES
+
+/** Quota-specific booking opening time in IST: 08:00 normal, Tatkal 10:00 (AC) or 11:00 (non-AC) unless changed in the settings. */
+fun bookingClock(j: Journey): String = if (j.bookingType == "tatkal") tatkalClock(rulesOf(j), j.tatkalClass == "non_ac") else rulesOf(j).opensAt
+fun tatkalClock(rules: BookingRules, nonAc: Boolean): String = if (nonAc) rules.tatkalNonAcAt else rules.tatkalAcAt
+/** The day booking opens: Tatkal some days before the train starts (usually one), otherwise the advance window before travel. */
+fun bookingDay(j: Journey): String = if (j.bookingType == "tatkal") addDays(j.trainOriginDate ?: j.date, -rulesOf(j).tatkalDaysBefore) else addDays(j.date, -j.windowDays)
+
+/** A new booking window and opening times: every trip follows the times; the window moves trips not booked yet. */
+fun setBookingRules(p: Planner, windowDays: Int, rules: BookingRules): Planner = applyBookingRules(p.copy(
+    settings = p.settings.copy(bookingWindowDays = windowDays, bookingRules = rules.takeIf { it != USUAL_RULES }),
+    rules = p.rules.map { it.copy(windowDays = windowDays) },
+    journeys = p.journeys.map { if (it.status == JourneyStatus.NeedsBooking) it.copy(windowDays = windowDays) else it },
+))
+
+/** Copies the settings' booking rules onto every trip (new, regenerated or restored ones included). */
+fun applyBookingRules(p: Planner): Planner = p.settings.bookingRules.let { rules ->
+    if (p.journeys.all { it.bookingRules == rules }) p else p.copy(journeys = p.journeys.map { if (it.bookingRules == rules) it else it.copy(bookingRules = rules) })
+}
 /** The instant booking opens (IST). */
 fun bookingInstant(j: Journey): Instant = Instant.parse("${bookingDay(j)}T${bookingClock(j)}:00+05:30")
 
@@ -62,7 +79,7 @@ fun generateJourneys(rule: Rule, today: String, settings: Settings = Settings())
         }
         if (matches && date !in rule.excludedDates) {
             val base = Journey(id = "", from = rule.from, to = rule.to, date = date, departure = rule.departure, train = "", trainName = "", trainNumber = "", travelClass = "",
-                windowDays = rule.windowDays, originOffset = 0, timePreference = rule.timePreference ?: "any", status = JourneyStatus.NeedsBooking, ruleId = rule.id)
+                windowDays = rule.windowDays, originOffset = 0, timePreference = rule.timePreference ?: "any", status = JourneyStatus.NeedsBooking, ruleId = rule.id, bookingRules = settings.bookingRules)
             result += base.copy(id = "${rule.id}:$date:outbound", leg = "outbound")
             if (rule.returnAfterDays != null) {
                 result += base.copy(id = "${rule.id}:$date:return", date = addDays(date, rule.returnAfterDays), from = rule.to, to = rule.from,
@@ -79,18 +96,23 @@ fun generateJourneys(rule: Rule, today: String, settings: Settings = Settings())
 private fun protectedOccurrence(j: Journey, today: String) =
     j.status != JourneyStatus.NeedsBooking || j.manualOverride == true || j.archivedAt != null || j.date < today
 
+/** The way back of a trip whose outbound date has passed: the routine no longer generates it, but the person is still travelling. */
+private fun returnAhead(j: Journey, today: String) =
+    j.leg == "return" && j.date >= today && j.id.removeSuffix(":return").takeLast(10).let { Regex("""\d{4}-\d{2}-\d{2}""").matches(it) && it < today }
+
 /** What the person chose for one planned trip, carried onto its regenerated copy (routines are topped up on every start). */
 private fun keepChoices(new: Journey, old: Journey) = new.copy(
     notes = old.notes, timeOffKept = old.timeOffKept, oneWay = old.oneWay, reminderOverride = old.reminderOverride, snoozedUntil = old.snoozedUntil,
     bookingType = old.bookingType, tatkalClass = old.tatkalClass, trainOriginDate = old.trainOriginDate,
     checked = old.checked, checkSkipped = old.checkSkipped, checkExtra = old.checkExtra,
+    checkLists = old.checkLists, checkListsSkipped = old.checkListsSkipped, checkOff = old.checkOff,
 )
 
 /** Saves a routine and regenerates its future plans, keeping booked tickets and individually changed journeys. */
 fun saveRule(planner: Planner, rule: Rule, today: String): Planner {
     val generated = generateJourneys(rule.copy(windowDays = planner.settings.bookingWindowDays), today, planner.settings)
     val existing = planner.journeys.associateBy { it.id }
-    val preserved = planner.journeys.filter { it.ruleId != rule.id || protectedOccurrence(it, today) }
+    val preserved = planner.journeys.filter { it.ruleId != rule.id || protectedOccurrence(it, today) || returnAhead(it, today) }
     val preservedIds = preserved.map { it.id }.toSet()
     val additions = generated.filter { it.id !in preservedIds }.map { new -> existing[new.id]?.let { keepChoices(new, it) } ?: new }
     return planner.copy(rules = planner.rules.filter { it.id != rule.id } + rule, journeys = preserved + additions)
@@ -113,7 +135,7 @@ private val STATION_SUFFIX = Regex("""\s[-–]\s*([A-Z]{2,5})\s*$""")
 fun reconcileLifecycle(planner: Planner, today: String): Planner {
     val keep = planner.settings.cancelledArchiveDays ?: CANCELLED_RETENTION_DAYS
     val journeys = planner.journeys.map { raw ->
-        // Older ticket imports saved stations as "MADURAI JN. - MDU": keep the code.
+        // Older ticket imports saved stations as "KANPUR CENTRAL. - CNB": keep the code.
         fun code(v: String) = STATION_SUFFIX.find(v)?.groupValues?.get(1) ?: v
         var j = raw
         if (code(j.from) != j.from || code(j.to) != j.to) j = j.copy(from = code(j.from), to = code(j.to))
