@@ -31,9 +31,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.railwatch.app.ui.theme.Rw
 
-/** The four destinations of the floating tab bar (canvas NativeToday); New journey sits in the middle. */
+/** The destinations of the floating tab bar (canvas NativeToday); New journey sits in the middle. Labels are short: five share the width. */
 enum class Tab(val label: String, val icon: ImageVector) {
-    Today("Today", RwIcons.Home), Journeys("Journeys", RwIcons.List), Tickets("Tickets", RwIcons.Ticket), You("You", RwIcons.Person)
+    Today("Today", RwIcons.Home), Journeys("Trips", RwIcons.List), Plan("Plan", RwIcons.Calendar), Tickets("Tickets", RwIcons.Ticket), You("You", RwIcons.Person)
 }
 
 /** A large title (34 sp) with an optional eyebrow line above and actions on the right. */
@@ -60,12 +60,12 @@ fun FloatingTabBar(selected: Tab, onSelect: (Tab) -> Unit, onNew: () -> Unit, mo
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TabItem(Tab.Today, selected, onSelect); TabItem(Tab.Journeys, selected, onSelect)
-        Box(Modifier.padding(horizontal = 4.dp).size(54.dp).clip(CircleShape).background(c.brand), contentAlignment = Alignment.Center) {
+        Box(Modifier.padding(horizontal = 2.dp).size(52.dp).clip(CircleShape).background(c.brand), contentAlignment = Alignment.Center) {
             IconButton(onClick = onNew, modifier = Modifier.semantics { contentDescription = "New Journey" }) {
                 Icon(RwIcons.Plus, contentDescription = null, tint = c.brandInk)
             }
         }
-        TabItem(Tab.Tickets, selected, onSelect); TabItem(Tab.You, selected, onSelect)
+        TabItem(Tab.Plan, selected, onSelect); TabItem(Tab.Tickets, selected, onSelect); TabItem(Tab.You, selected, onSelect)
     }
 }
 
@@ -78,6 +78,6 @@ private fun RowScope.TabItem(tab: Tab, selected: Tab, onSelect: (Tab) -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
         Icon(tab.icon, contentDescription = null, tint = if (on) Rw.colors.brand else Rw.colors.muted)
-        Text(tab.label, style = MaterialTheme.typography.labelMedium, color = if (on) Rw.colors.text else Rw.colors.muted)
+        Text(tab.label, maxLines = 1, softWrap = false, style = MaterialTheme.typography.labelMedium, color = if (on) Rw.colors.text else Rw.colors.muted)
     }
 }

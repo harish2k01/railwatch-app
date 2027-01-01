@@ -5,10 +5,22 @@ import kotlinx.datetime.toLocalDateTime
 
 /** One reminder to deliver on the phone. */
 data class Reminder(val key: String, val journeyId: String, val at: Instant, val kind: Kind) {
-    enum class Kind { Booking, Cancellation, Pnr, Countdown, TatkalBackup, Checklist }
+    enum class Kind { Booking, Cancellation, Pnr, Countdown, TatkalBackup, Checklist, SecondTicket }
 }
 
-private val DEFAULT_TATKAL = listOf(ScheduleRow(1, "20:00"), ScheduleRow(0, "09:30"), ScheduleRow(0, "09:55"))
+/** A clock time some minutes earlier, no earlier than midnight. */
+fun minutesBefore(time: String, minutes: Int): String {
+    val total = maxOf(0, time.substring(0, 2).toInt() * 60 + time.substring(3, 5).toInt() - minutes)
+    return "${(total / 60).toString().padStart(2, '0')}:${(total % 60).toString().padStart(2, '0')}"
+}
+
+/** Reminder times left as they came follow the opening time when it moves. */
+fun clockFor(clock: ReminderClock, opensAt: String): ReminderClock {
+    val usual = ReminderClock()
+    return if (opensAt == BookingRules().opensAt) clock else clock.copy(
+        morning = if (clock.morning == usual.morning) minutesBefore(opensAt, 60) else clock.morning,
+        opening = if (clock.opening == usual.opening) minutesBefore(opensAt, 5) else clock.opening)
+}
 
 private fun instant(day: String, time: String) = Instant.parse("${day}T$time:00+05:30")
 private fun schedule(day: String, rows: List<ScheduleRow>) = rows.map { instant(addDays(day, -it.daysBefore), it.time) }.distinct().sorted()
@@ -16,7 +28,7 @@ private fun schedule(day: String, rows: List<ScheduleRow>) = rows.map { instant(
 /** When to remind about a journey (ported from the web's scheduledReminders): booking, or cancellation follow-up. */
 fun reminderTimes(p: Planner, j: Journey, today: String): List<Instant> {
     val s = p.settings
-    if (j.status == JourneyStatus.CancellationNeeded) return if (s.cancellationEnabled) listOf(instant(today, s.cancellationTime)) else emptyList()
+    if (j.status == JourneyStatus.CancellationNeeded) return cancellationTimes(s, j, today)
     if (j.status != JourneyStatus.NeedsBooking) return emptyList()
     // The journey's own choice wins, then its routine's, then the settings (web effectiveReminders).
     val routine = p.rules.firstOrNull { it.id == j.ruleId }?.reminderOverride
@@ -25,16 +37,27 @@ fun reminderTimes(p: Planner, j: Journey, today: String): List<Instant> {
     val day = bookingDay(j)
     if (chosen?.mode == "custom") {
         chosen.schedule?.let { return schedule(day, it) }
-        return byClock(day, chosen.times, chosen.clock)
+        return byClock(day, chosen.times, clockFor(chosen.clock, rulesOf(j).opensAt))
     }
     if (j.bookingType == "tatkal") return schedule(day, tatkalSchedule(s, j.tatkalClass == "non_ac"))
     s.bookingSchedule?.let { return schedule(day, it) }
-    return byClock(day, s.reminderTimes, s.reminderClock)
+    return byClock(day, s.reminderTimes, clockFor(s.reminderClock, rulesOf(j).opensAt))
 }
 
-/** The Tatkal schedule in use: the saved one, or the default (non-AC opens an hour later, so it shifts by an hour). */
-fun tatkalSchedule(s: Settings, nonAc: Boolean): List<ScheduleRow> =
-    if (nonAc) s.tatkalNonAcSchedule ?: DEFAULT_TATKAL.map { if (it.daysBefore == 0) it.copy(time = it.time.replace("09:", "10:")) else it } else s.tatkalSchedule ?: DEFAULT_TATKAL
+/**
+ * The daily "cancel your ticket" times for the next week, never past the travel day. Each one that fires schedules the
+ * next, so they carry on without the app being opened.
+ */
+private fun cancellationTimes(s: Settings, j: Journey, today: String): List<Instant> {
+    val own = j.cancellationReminder
+    if (!(own?.enabled ?: s.cancellationEnabled)) return emptyList()
+    (if (own != null) own.schedule else s.cancellationSchedule)?.let { return schedule(j.date, it) }
+    return (0..6).map { addDays(today, it) }.filter { it <= j.date }.map { instant(it, own?.time ?: s.cancellationTime) }
+}
+
+/** The Tatkal schedule in use: the saved one, or the evening before, half an hour before and five minutes before it opens. */
+fun tatkalSchedule(s: Settings, nonAc: Boolean): List<ScheduleRow> = (if (nonAc) s.tatkalNonAcSchedule else s.tatkalSchedule)
+    ?: tatkalClock(rulesOf(s), nonAc).let { listOf(ScheduleRow(1, "20:00"), ScheduleRow(0, minutesBefore(it, 30)), ScheduleRow(0, minutesBefore(it, 5))) }
 
 private fun byClock(day: String, times: List<String>, clock: ReminderClock) = times.mapNotNull { t ->
     when (t) { "previous_evening" -> instant(addDays(day, -1), clock.previous_evening); "morning" -> instant(day, clock.morning); "opening" -> instant(day, clock.opening); else -> null }
@@ -90,8 +113,12 @@ fun snoozeEnd(j: Journey, now: Instant): Instant? =
 fun snooze(j: Journey, minutes: Int?, now: Instant): Journey =
     j.copy(snoozedUntil = minutes?.let { (now + kotlin.time.Duration.parse("${it}m")).toString() })
 
-/** Every reminder still ahead, across all upcoming journeys, after quiet hours (countdowns ignore quiet hours: the window opens regardless). */
-fun upcomingReminders(p: Planner, today: String, now: Instant): List<Reminder> =
+/**
+ * Every reminder still ahead, across all upcoming journeys, after quiet hours (countdowns ignore quiet hours: the window
+ * opens regardless). [delivered] holds the keys already shown: an inexact alarm can come a few minutes early, and must
+ * not be set again for the same time.
+ */
+fun upcomingReminders(p: Planner, today: String, now: Instant, delivered: Set<String> = emptySet()): List<Reminder> =
     upcoming(p, today).flatMap { j ->
         val kind = if (j.status == JourneyStatus.CancellationNeeded) Reminder.Kind.Cancellation else Reminder.Kind.Booking
         val main = reminderTimes(p, j, today).map { outsideQuietHours(it, p.settings.quietHours) }.distinct().map { it to kind }
@@ -99,23 +126,30 @@ fun upcomingReminders(p: Planner, today: String, now: Instant): List<Reminder> =
         val countdown = if (p.settings.bookingCountdown) listOfNotNull(countdownTime(j)?.let { it to Reminder.Kind.Countdown }) else emptyList()
         val tatkal = if (p.settings.pnrNudges) listOfNotNull(tatkalBackupTime(j)?.let { it to Reminder.Kind.TatkalBackup }) else emptyList()
         val pack = if (p.settings.checklistNudge && checklistLeft(p, j).isNotEmpty()) listOfNotNull(checklistNudgeTime(j)?.let { it to Reminder.Kind.Checklist }) else emptyList()
-        val all = main + pnr + countdown + tatkal + pack
+        val second = if (ticketsToCancel(j).isNotEmpty() && j.status != JourneyStatus.CancellationNeeded) cancellationTimes(p.settings, j, today)
+            .map { outsideQuietHours(it, p.settings.quietHours) }.distinct().map { it to Reminder.Kind.SecondTicket } else emptyList()
+        val all = main + pnr + countdown + tatkal + pack + second
         // A snoozed trip stays quiet until the snooze ends, then reminds once; later reminders keep their times.
         val until = snoozeEnd(j, now)
         val due = if (until == null) all else listOf(until to kind) + all.filter { it.first > until }
         due.filter { it.first > now }.map { (at, k) -> Reminder("${j.id}@$at#$k", j.id, at, k) }
-    }.sortedBy { it.at }
-/** Whether a class books Tatkal at 10:00 (AC) rather than 11:00: the ticket's Tatkal class, else the travel class. */
+    }.filter { it.key !in delivered }.sortedBy { it.at }
+
+/** The delivered keys worth keeping: those whose time is still ahead (later ones can't be scheduled again). */
+fun stillAhead(delivered: Set<String>, now: Instant): Set<String> =
+    delivered.filter { key -> runCatching { Instant.parse(key.substringAfterLast('@').substringBeforeLast('#')) > now }.getOrDefault(false) }.toSet()
+
+/** Whether a class books Tatkal with the AC classes: the ticket's Tatkal class, else the travel class. */
 fun isAcClass(j: Journey): Boolean = j.tatkalClass?.let { it != "non_ac" }
     ?: (j.travelClass.uppercase().replace(" ", "") !in setOf("SL", "2S", "FC", "UR", "GN"))
 
 /**
  * A backup chance for a booked trip that's still waitlisted or RAC (no confirmed berth): Tatkal for the same
- * train opens the day before it starts, at 10:00 for AC or 11:00 otherwise. Reminds 15 minutes before.
+ * train opens the day before it starts, unless the settings say otherwise. Reminds 15 minutes before.
  */
 fun tatkalBackupTime(j: Journey): Instant? {
     if (j.status != JourneyStatus.Booked || j.bookingType == "tatkal") return null
     if (effectiveTicketStatus(j) !in setOf("WL", "RAC")) return null
-    val opens = instant(addDays(j.trainOriginDate ?: j.date, -1), if (isAcClass(j)) "10:00" else "11:00")
+    val opens = instant(addDays(j.trainOriginDate ?: j.date, -rulesOf(j).tatkalDaysBefore), tatkalClock(rulesOf(j), !isAcClass(j)))
     return opens - kotlin.time.Duration.parse("15m")
 }

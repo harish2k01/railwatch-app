@@ -1,13 +1,14 @@
 package dev.railwatch.shared.data
 
 import dev.railwatch.shared.domain.Planner
+import dev.railwatch.shared.domain.applyBookingRules
 import dev.railwatch.shared.domain.extendRoutines
 import dev.railwatch.shared.domain.reconcileLifecycle
 import kotlinx.serialization.json.Json
 
 /**
- * The planner is one JSON document, the same shape as the web app's planner and backups. Reading tolerates unknown
- * fields (a web backup carries settings the app doesn't use) and fills defaults for missing ones.
+ * The planner is one JSON document, the same shape as the web app's planner and exported files. Reading tolerates unknown
+ * fields (a web file carries settings the app doesn't use) and fills defaults for missing ones.
  */
 object PlannerCodec {
     val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; explicitNulls = false; coerceInputValues = true }
@@ -37,14 +38,16 @@ class PlannerStore(private val files: PlannerFiles, private val today: () -> Str
         // Never let an unreadable file be silently replaced by an empty planner: keep it aside first.
         if (text != null && text.isNotBlank() && decoded == null) { files.keepUnreadable(text); recoveredFromUnreadable = true }
         val saved = decoded ?: Planner()
-        val current = reconcileLifecycle(extendRoutines(saved, today()), today())
+        val current = normalise(saved)
         if (current != saved) files.write(PlannerCodec.encode(current))
         return current
     }
 
+    private fun normalise(p: Planner): Planner = applyBookingRules(reconcileLifecycle(extendRoutines(p, today()), today()))
+
     /** Applies a change, normalises it (routines and lifecycle) and saves it. */
     fun update(change: (Planner) -> Planner): Planner {
-        val next = reconcileLifecycle(change(planner), today())
+        val next = normalise(change(planner))
         files.write(PlannerCodec.encode(next))
         planner = next
         return next

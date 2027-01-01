@@ -32,6 +32,26 @@ class ChecklistTest {
         assertEquals(listOf("Ticket saved offline", "ID proof", "Chain lock", "Toothbrush"), checklistLeft(p, removeTripItem(setChecked(setSkipped(j, "x", false), "Umbrella", false), "Umbrella")))
     }
 
+    @Test fun listsForARegularTripARouteOrAddedByHand() {
+        val trek = Checklist("t", "Trek", listOf("Boots"), ChecklistRule("manual"))
+        val q = Planner(checklists = listOf(
+            Checklist("r", "Friday Bag", listOf("Laptop"), ChecklistRule("routine", listOf("friday"))),
+            Checklist("h", "Home Keys", listOf("Keys"), ChecklistRule("route", listOf("AAA>BBB"))), trek))
+        fun names(x: Journey) = tripChecklist(q, x).map { it.name }
+        assertEquals(listOf("Home Keys"), names(j))
+        assertEquals(listOf("Friday Bag", "Home Keys"), names(j.copy(ruleId = "friday")))
+        assertEquals(emptyList(), names(j.copy(from = "BBB", to = "AAA"))) // one direction only
+        // Added by hand, left out and put back, for this trip only.
+        val added = addList(j, trek)
+        assertEquals(listOf("Home Keys", "Trek"), names(added)); assertEquals(listOf("Friday Bag"), listsToAdd(q, added).map { it.name })
+        assertEquals(j, leaveOutList(added, trek))
+        val home = q.checklists!![1]
+        assertEquals(emptyList(), names(leaveOutList(j, home))); assertEquals(j, addList(leaveOutList(j, home), home))
+        assertEquals(emptyList(), names(added.copy(checkOff = true)))
+        assertEquals("Friday Home", ruleLabel(q.checklists!![0].rule, listOf(Rule(id = "friday", name = "Friday Home", from = "AAA", to = "BBB", start = "2026-11-01", weekdays = listOf(5), departure = "21:00"))))
+        assertEquals("AAA → BBB", ruleLabel(home.rule))
+    }
+
     @Test fun defaultListAndNudge() {
         assertEquals(listOf("Every Trip"), tripChecklist(Planner(), j).map { it.name })
         val reminders = upcomingReminders(Planner(journeys = listOf(j)), "2026-11-18", kotlin.time.Instant.parse("2026-11-18T00:00:00Z"))

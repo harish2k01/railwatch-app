@@ -68,8 +68,7 @@ private fun <T> List<T>.mostCommon(): T? = groupingBy { it }.eachCount().maxByOr
 fun yearStats(p: Planner, year: Int, today: String): YearStats {
     val y = year.toString()
     val trips = p.journeys.filter { it.date.startsWith(y) && it.date <= today && it.status in travelled }
-    val spent = p.journeys.filter { it.date.startsWith(y) && it.fare != null && it.status != JourneyStatus.Skipped }
-        .sumOf { it.fare!!.total - (it.fare.refund ?: 0.0) }
+    val spent = p.journeys.filter { it.date.startsWith(y) && it.status != JourneyStatus.Skipped }.sumOf(::tripSpend)
     val top = trips.groupBy { listOf(it.from, it.to).sorted().let { (a, b) -> a to b } }.maxByOrNull { it.value.size }
     val ordered = p.journeys.sortedBy { it.date + it.departure }
     val tatkalYear = ordered.filter { it.bookingType == "tatkal" && it.date.startsWith(y) }.mapNotNull { booked(it, today) }

@@ -102,11 +102,11 @@ fun TicketsScreen(model: AppModel, open: (Journey) -> Unit, contentPadding: Padd
 fun ImportSheet(model: AppModel, uris: List<android.net.Uri>, forJourney: String? = null, close: (String) -> Unit) {
     var rows by remember { mutableStateOf<List<ImportRow>?>(null) }
     var progress by remember { mutableStateOf("Reading ticket 1 of ${uris.size}…") }
-    var rejected by remember { mutableStateOf(0) }
+    var rejected by remember { mutableStateOf(0) }; var noSpace by remember { mutableStateOf(0) }
     LaunchedEffect(uris) {
-        val (read, bad) = readShared(uris, model.ticketFiles, model.reader, { model.planner.journeys }) { i, n -> progress = "Reading ticket $i of $n…" }
+        val (read, bad, full) = readShared(uris, model.ticketFiles, model.reader, { model.planner.journeys }) { i, n -> progress = "Reading ticket $i of $n…" }
         // Picked from a journey: that journey is the destination for a single ticket (still changeable).
-        rows = if (forJourney != null && read.size == 1) read.map { it.copy(choice = forJourney) } else read; rejected = bad
+        rows = if (forJourney != null && read.size == 1) read.map { it.copy(choice = forJourney) } else read; rejected = bad; noSpace = full
     }
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(if (uris.size == 1) "Add Ticket" else "Add ${uris.size} tickets", style = MaterialTheme.typography.headlineSmall, color = Rw.colors.text)
@@ -114,6 +114,7 @@ fun ImportSheet(model: AppModel, uris: List<android.net.Uri>, forJourney: String
         if (list == null) Row(verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(color = Rw.colors.brand, modifier = Modifier.padding(end = 12.dp)); Text(progress, color = Rw.colors.text) }
         else {
             if (rejected > 0) Text("$rejected file${if (rejected > 1) "s weren’t" else " wasn’t"} an IRCTC PDF under 10 MB.", style = MaterialTheme.typography.bodyMedium, color = Rw.colors.attentionInk)
+            if (noSpace > 0) Text("$noSpace ticket${if (noSpace > 1) "s don’t" else " doesn’t"} fit: RailWatch keeps up to 50 MB of tickets. Keep PDFs for fewer days in You › Settings › Planning.", style = MaterialTheme.typography.bodyMedium, color = Rw.colors.attentionInk)
             list.forEachIndexed { i, r ->
                 ImportCard(r, model) { choice -> rows = list.toMutableList().also { it[i] = r.copy(choice = choice) } }
             }
@@ -138,6 +139,9 @@ private fun ImportCard(r: ImportRow, model: AppModel, choose: (String?) -> Unit)
             TicketMatch.Create -> listOfNotNull(("create" to "New booked journey").takeIf { d.date != null && d.from != null && d.to != null }, null to "Skip")
         }
         if (r.match is TicketMatch.Check) Text((r.match as TicketMatch.Check).reason, style = MaterialTheme.typography.bodyMedium, color = Rw.colors.attentionInk)
+        val target = model.planner.journeys.firstOrNull { it.id == r.choice }
+        if (target != null && dev.railwatch.shared.domain.isSecondTicket(target, d.pnr)) Text("This trip already has a ticket with another PNR. Both are kept: the confirmed one is shown, and the other is marked to cancel.",
+            style = MaterialTheme.typography.bodyMedium, color = Rw.colors.attentionInk)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             options.forEach { (value, label) ->
                 val on = r.choice == value

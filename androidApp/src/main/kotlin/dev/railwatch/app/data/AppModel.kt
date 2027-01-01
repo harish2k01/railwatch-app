@@ -72,12 +72,9 @@ class AppModel(context: Context) {
     fun deleteJourney(j: Journey) = update { p -> p.copy(journeys = p.journeys.filter { it.id != j.id }) }
     fun saveRoutine(rule: Rule) = update { saveRule(it, rule, today) }
     fun deleteRoutine(id: String) = update { removeRule(it, id, today) }
-    /** A new booking window: saved, and applied to routines and every trip not booked yet (booked ones keep theirs). */
-    fun setBookingWindow(days: Int) = update { p ->
-        p.copy(settings = p.settings.copy(bookingWindowDays = days),
-            rules = p.rules.map { it.copy(windowDays = days) },
-            journeys = p.journeys.map { if (it.status == JourneyStatus.NeedsBooking) it.copy(windowDays = days) else it })
-    }
+    /** When IRCTC opens bookings: the days ahead and the opening times, applied to routines and trips. */
+    fun setBookingRules(days: Int = planner.settings.bookingWindowDays, rules: dev.railwatch.shared.domain.BookingRules = dev.railwatch.shared.domain.rulesOf(planner.settings)) =
+        update { dev.railwatch.shared.domain.setBookingRules(it, days, rules) }
     fun setChecklists(lists: List<dev.railwatch.shared.domain.Checklist>) = update { p -> p.copy(checklists = lists) }
     fun setSettings(change: (dev.railwatch.shared.domain.Settings) -> dev.railwatch.shared.domain.Settings) = update { p -> p.copy(settings = change(p.settings)) }
 
@@ -111,7 +108,7 @@ class AppModel(context: Context) {
                 when {
                     choice == null -> ticketFiles.delete(r.file.id)
                     choice == "create" -> dev.railwatch.shared.domain.journeyFromTicket(java.util.UUID.randomUUID().toString(), r.details, r.file, p.settings, today)?.let { journeys = journeys + it; attached++ } ?: ticketFiles.delete(r.file.id)
-                    else -> journeys.firstOrNull { it.id == choice }?.let { j -> journeys = journeys.map { if (it.id == j.id) dev.railwatch.shared.domain.applyTicket(j, r.details, r.file, today) else it }; attached++ } ?: ticketFiles.delete(r.file.id)
+                    else -> journeys.firstOrNull { it.id == choice }?.let { j -> journeys = journeys.map { if (it.id == j.id) dev.railwatch.shared.domain.addTicket(j, r.details, r.file, today) { java.util.UUID.randomUUID().toString() } else it }; attached++ } ?: ticketFiles.delete(r.file.id)
                 }
             }
             p.copy(journeys = journeys)
@@ -120,9 +117,9 @@ class AppModel(context: Context) {
     }
 
     /**
-     * A backup: the planner JSON plus `attachmentFiles` ([{id, data: "data:<type>;base64,…"}]), the ticket PDFs inline.
+     * Everything in one file: the planner JSON plus `attachmentFiles` ([{id, data: "data:<type>;base64,…"}]), the ticket PDFs inline.
      */
-    fun backupJson(): String {
+    fun exportJson(): String {
         val base = dev.railwatch.shared.data.PlannerCodec.json.encodeToJsonElement(Planner.serializer(), planner).jsonObject
         val seen = HashSet<String>()
         val files = planner.journeys.flatMap { it.attachments.orEmpty() }.filter { seen.add(it.id) }.mapNotNull { a ->
@@ -135,33 +132,37 @@ class AppModel(context: Context) {
         return JsonObject(base + ("attachmentFiles" to JsonArray(files))).toString()
     }
 
-    /** Checks a backup without changing anything: the planner it holds, and its ticket files checked against their metadata. */
-    fun readBackup(text: String): Pair<Planner, List<Pair<String, ByteArray>>> {
-        val root = runCatching { Json.parseToJsonElement(text).jsonObject }.getOrNull() ?: error("That file isn't a RailWatch backup.")
-        if (root["journeys"] !is JsonArray) error("That file isn't a RailWatch backup.")
+    /** Checks an exported file without changing anything: the planner it holds, and its ticket files checked against their metadata. */
+    fun readExport(text: String): Pair<Planner, List<Pair<String, ByteArray>>> {
+        val root = runCatching { Json.parseToJsonElement(text).jsonObject }.getOrNull() ?: error("That file wasn't exported from RailWatch.")
+        if (root["journeys"] !is JsonArray) error("That file wasn't exported from RailWatch.")
         val next = runCatching { dev.railwatch.shared.data.PlannerCodec.json.decodeFromJsonElement(Planner.serializer(), JsonObject(root - "attachmentFiles")) }
-            .getOrElse { error("That backup couldn't be read.") }
+            .getOrElse { error("That file couldn't be read.") }
         val meta = next.journeys.flatMap { it.attachments.orEmpty() }.associateBy { it.id }
         val files = (root["attachmentFiles"] as? JsonArray).orEmpty().map { item ->
             val o = item.jsonObject; val id = o["id"]!!.jsonPrimitive.content; val data = o["data"]!!.jsonPrimitive.content
-            val m = meta[id] ?: error("A ticket file in the backup doesn't match any trip.")
-            if (!data.startsWith("data:${m.type};base64,") || id.contains('/') || id.contains("..")) error("A ticket file in the backup is damaged.")
-            id to android.util.Base64.decode(data.substringAfter(','), android.util.Base64.DEFAULT)
+            val m = meta[id] ?: error("A ticket in that file doesn't match any trip.")
+            if (!data.startsWith("data:${m.type};base64,") || id.contains('/') || id.contains("..")) error("A ticket in that file is damaged.")
+            val bytes = android.util.Base64.decode(data.substringAfter(','), android.util.Base64.DEFAULT)
+            if (bytes.size > dev.railwatch.shared.domain.MAX_TICKET_BYTES) error("A ticket in that file is over 10 MB.")
+            id to bytes
         }
-        return next to files
+        if (files.sumOf { it.second.size.toLong() } > dev.railwatch.shared.domain.MAX_ALL_TICKETS_BYTES) error("The tickets in that file are over 50 MB together.")
+        // A ticket whose PDF is neither in the file nor on this phone can't be opened, so it isn't listed.
+        val have = files.map { it.first }.toSet()
+        val journeys = next.journeys.map { j -> j.copy(attachments = j.attachments?.filter { it.id in have || ticketFiles.file(it.id).exists() }?.ifEmpty { null }) }
+        return next.copy(journeys = journeys) to files
     }
 
-    /** Replaces everything with a checked backup: its ticket files are written first, then old files no longer used are removed. */
-    fun restore(backup: Pair<Planner, List<Pair<String, ByteArray>>>) {
-        val (next, files) = backup
+    /** Replaces everything with a checked file: its tickets are written first, then the plans, and only then are old tickets removed. */
+    fun restore(file: Pair<Planner, List<Pair<String, ByteArray>>>) {
+        val (next, files) = file
+        val before = planner.journeys.flatMap { it.attachments.orEmpty() }.map { it.id }
         files.forEach { (id, bytes) -> ticketFiles.file(id).writeBytes(bytes) }
         val keep = next.journeys.flatMap { it.attachments.orEmpty() }.map { it.id }.toSet()
-        planner.journeys.flatMap { it.attachments.orEmpty() }.filter { it.id !in keep }.forEach { ticketFiles.delete(it.id) }
         update { next }
+        before.filter { it !in keep }.forEach(ticketFiles::delete)
     }
-
-    /** Removes a ticket PDF from a journey (and the file). */
-    fun removeTicket(j: Journey, id: String) { ticketFiles.delete(id); saveJourney(j.copy(attachments = j.attachments?.filter { it.id != id }?.ifEmpty { null })) }
 
     init {
         // Ticket PDFs are kept for the retention period after a trip ends, then deleted (the journey stays).

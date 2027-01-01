@@ -72,7 +72,7 @@ object TourState {
 }
 
 /**
- * The first-run tour: welcome (or restore a backup), then one page each on booking windows, the + sheet, routines and
+ * The first-run tour: welcome (or restore from a file), then one page each on booking windows, the + sheet, routines and
  * time off, after booking, and the permissions reminders need. Replayable from You › Help & Tour.
  */
 @Composable
@@ -131,7 +131,7 @@ private fun Welcome(start: () -> Unit, restore: () -> Unit) {
             }
             OutlinedButton(restore, Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = RoundedCornerShape(16.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF8B8CF6)), colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)) {
-                Text("Restore From Backup", fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                Text("Restore From a File", fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
             }
             Text("An independent app, not affiliated with Indian Railways or IRCTC.", color = Color(0xFFE3E3FF), fontSize = 12.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
@@ -196,7 +196,7 @@ private fun AddPicture() = Card {
 @Composable
 private fun RoutinePicture() = Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
     @Composable fun row(t: String, s: String, chip: @Composable () -> Unit) = Card { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Line(t, s); chip() } }
-    row("Every Friday · MDU → MS", "Plans months ahead") { Chip("Routine", Rw.colors.brandSoft, Rw.colors.brandSoftInk) }
+    row("Every Friday · CNB → NDLS", "Plans months ahead") { Chip("Routine", Rw.colors.brandSoft, Rw.colors.brandSoftInk) }
     row("Fri 13 Nov", "Planned from your routine") { Chip("Booked", Rw.colors.bookedBg, Rw.colors.bookedInk) }
     row("Fri 20 Nov", "You're on leave that day") { Chip("Skip?", Rw.colors.attentionBg, Rw.colors.attentionInk) }
 }
@@ -237,7 +237,7 @@ private fun Permissions(active: Boolean) {
     }
     val askCalendar = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
         version++
-        // Allowed: start with the first calendar; it can be changed in You › Phone Calendar.
+        // Allowed: start with the first calendar; it can be changed in You › Settings › Phone Calendar.
         if (r.values.all { it }) PhoneCalendar.calendars(context).firstOrNull()?.let { PhoneCalendar.choose(context, it.id) }
     }
     Column(Modifier.fillMaxSize().statusBarsPadding().padding(start = 24.dp, end = 24.dp, top = 64.dp)) {

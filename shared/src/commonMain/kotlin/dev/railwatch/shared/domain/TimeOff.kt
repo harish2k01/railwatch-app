@@ -73,13 +73,13 @@ fun timeOffConflicts(p: Planner, today: String): List<Journey> {
     return p.journeys.filter { it.date in off && it.timeOffKept != true && (it.status == JourneyStatus.NeedsBooking || it.status == JourneyStatus.Booked) }.sortedBy { it.date }
 }
 
-/** Money spent on tickets, by month (YYYY-MM): fare total less any refund. */
+/** Money spent on tickets, by month (YYYY-MM): every ticket of a trip, less any refund. */
 data class Spend(val month: String, val amount: Double, val trips: Int)
 
 fun spendByMonth(p: Planner): List<Spend> =
-    p.journeys.filter { it.fare != null && it.status != JourneyStatus.Skipped }
+    p.journeys.filter { hasFare(it) && it.status != JourneyStatus.Skipped }
         .groupBy { it.date.take(7) }
-        .map { (m, js) -> Spend(m, js.sumOf { it.fare!!.total - (it.fare.refund ?: 0.0) }, js.size) }
+        .map { (m, js) -> Spend(m, js.sumOf(::tripSpend), js.size) }
         .sortedByDescending { it.month }
 
 /** A run of days off (weekends, holidays, leave) of 3+ days with at least one named holiday: a trip idea. */

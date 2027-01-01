@@ -5,7 +5,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class RemindersTest {
-    private val j = Journey(id = "j", from = "MDU", to = "MS", date = "2027-01-12", departure = "23:10") // booking opens 13 Nov 2026
+    private val j = Journey(id = "j", from = "CNB", to = "NDLS", date = "2027-01-12", departure = "23:10") // booking opens 13 Nov 2026
 
     @Test fun defaultBookingRemindersAreEveningMorningAndOpening() {
         assertEquals(listOf("2026-11-12T14:30:00Z", "2026-11-13T01:30:00Z", "2026-11-13T02:25:00Z"),
@@ -29,8 +29,26 @@ class RemindersTest {
 
     @Test fun bookedTripsGetNoBookingReminders() { assertEquals(emptyList(), reminderTimes(Planner(), j.copy(status = JourneyStatus.Booked), "2026-11-11")) }
 
-    @Test fun cancellationFollowUpIsTodayAtTheSetTime() {
-        assertEquals(listOf(Instant.parse("2026-11-11T03:30:00Z")), reminderTimes(Planner(), j.copy(status = JourneyStatus.CancellationNeeded), "2026-11-11"))
+    @Test fun cancellationFollowUpRunsDailyUntilTravel() {
+        val c = j.copy(status = JourneyStatus.CancellationNeeded)
+        // A week ahead at a time; each one that fires schedules the next.
+        assertEquals((11..17).map { Instant.parse("2026-11-${it}T03:30:00Z") }, reminderTimes(Planner(), c, "2026-11-11"))
+        assertEquals(listOf("2027-01-11T03:30:00Z", "2027-01-12T03:30:00Z"), reminderTimes(Planner(), c, "2027-01-11").map { it.toString() })
+        // After today's has fired, tomorrow's is next.
+        val next = upcomingReminders(Planner(journeys = listOf(c)), "2026-11-11", Instant.parse("2026-11-11T03:31:00Z")).first()
+        assertEquals(Instant.parse("2026-11-12T03:30:00Z"), next.at)
+        assertEquals(emptyList(), reminderTimes(Planner(), c.copy(cancellationReminder = CancellationReminder(enabled = false)), "2026-11-11"))
+        assertEquals("2026-11-11T12:30:00Z", reminderTimes(Planner(), c.copy(cancellationReminder = CancellationReminder(time = "18:00")), "2026-11-11").first().toString())
+    }
+
+    @Test fun aReminderShownEarlyIsNotSetAgain() {
+        val p = Planner(journeys = listOf(j)); val early = Instant.parse("2026-11-12T14:26:00Z") // four minutes before 20:00 IST
+        val first = upcomingReminders(p, "2026-11-12", early).first()
+        assertEquals(Instant.parse("2026-11-12T14:30:00Z"), first.at)
+        val delivered = setOf(first.key)
+        assertEquals(Instant.parse("2026-11-13T01:30:00Z"), upcomingReminders(p, "2026-11-12", early, delivered).first().at)
+        assertEquals(delivered, stillAhead(delivered, early))
+        assertEquals(emptySet(), stillAhead(delivered + "damaged", Instant.parse("2026-11-12T14:31:00Z")))
     }
 
     @Test fun quietHoursMoveToTheirEnd() {

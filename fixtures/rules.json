@@ -5,9 +5,9 @@
    "name": "weekly Tue with return after 2 days, 6 months",
    "rule": {
     "id": "r1",
-    "name": "Weekly Office Travel",
-    "from": "MDU",
-    "to": "MS",
+    "name": "Weekly Trip",
+    "from": "CNB",
+    "to": "NDLS",
     "train": "",
     "travelClass": "",
     "windowDays": 60,
@@ -30,7 +30,6 @@
    "settings": {
     "cancellationTime": "09:00",
     "cancellationEnabled": true,
-    "emailEnabled": false,
     "telegramEnabled": false,
     "telegramChatId": "",
     "telegramProviderId": "",
@@ -38,7 +37,6 @@
     "routineHorizonMode": "months",
     "routineMonthsAhead": 6,
     "routineTicketCount": 26,
-    "whatsappEnabled": false,
     "sidebarCollapsed": false,
     "bookingWindowDays": 60,
     "theme": "light",
@@ -55,15 +53,14 @@
      "previous_evening": "20:00",
      "morning": "07:00",
      "opening": "07:55"
-    },
-    "whatsappNumber": ""
+    }
    },
    "expected": [
     {
      "id": "r1:2026-11-17:outbound",
      "date": "2026-11-17",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -72,8 +69,8 @@
     {
      "id": "r1:2026-11-17:return",
      "date": "2026-11-19",
-     "from": "MS",
-     "to": "MDU",
+     "from": "NDLS",
+     "to": "CNB",
      "departure": "21:40",
      "leg": "return",
      "ruleId": "r1",
@@ -82,8 +79,8 @@
     {
      "id": "r1:2026-11-24:outbound",
      "date": "2026-11-24",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -92,8 +89,8 @@
     {
      "id": "r1:2026-11-24:return",
      "date": "2026-11-26",
-     "from": "MS",
-     "to": "MDU",
+     "from": "NDLS",
+     "to": "CNB",
      "departure": "21:40",
      "leg": "return",
      "ruleId": "r1",
@@ -102,8 +99,8 @@
     {
      "id": "r1:2026-12-01:outbound",
      "date": "2026-12-01",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -112,8 +109,8 @@
     {
      "id": "r1:2026-12-01:return",
      "date": "2026-12-03",
-     "from": "MS",
-     "to": "MDU",
+     "from": "NDLS",
+     "to": "CNB",
      "departure": "21:40",
      "leg": "return",
      "ruleId": "r1",
@@ -122,8 +119,8 @@
     {
      "id": "r1:2026-12-08:outbound",
      "date": "2026-12-08",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -132,8 +129,8 @@
     {
      "id": "r1:2026-12-08:return",
      "date": "2026-12-10",
-     "from": "MS",
-     "to": "MDU",
+     "from": "NDLS",
+     "to": "CNB",
      "departure": "21:40",
      "leg": "return",
      "ruleId": "r1",
@@ -142,8 +139,8 @@
     {
      "id": "r1:2026-12-15:outbound",
      "date": "2026-12-15",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -152,8 +149,8 @@
     {
      "id": "r1:2026-12-15:return",
      "date": "2026-12-17",
-     "from": "MS",
-     "to": "MDU",
+     "from": "NDLS",
+     "to": "CNB",
      "departure": "21:40",
      "leg": "return",
      "ruleId": "r1",
@@ -162,8 +159,8 @@
     {
      "id": "r1:2026-12-22:outbound",
      "date": "2026-12-22",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -172,8 +169,8 @@
     {
      "id": "r1:2026-12-22:return",
      "date": "2026-12-24",
-     "from": "MS",
-     "to": "MDU",
+     "from": "NDLS",
+     "to": "CNB",
      "departure": "21:40",
      "leg": "return",
      "ruleId": "r1",
@@ -182,8 +179,8 @@
     {
      "id": "r1:2026-12-29:outbound",
      "date": "2026-12-29",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -192,8 +189,8 @@
     {
      "id": "r1:2026-12-29:return",
      "date": "2026-12-31",
-     "from": "MS",
-     "to": "MDU",
+     "from": "NDLS",
+     "to": "CNB",
      "departure": "21:40",
      "leg": "return",
      "ruleId": "r1",
@@ -202,8 +199,8 @@
     {
      "id": "r1:2027-01-05:outbound",
      "date": "2027-01-05",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -212,8 +209,8 @@
     {
      "id": "r1:2027-01-05:return",
      "date": "2027-01-07",
-     "from": "MS",
-     "to": "MDU",
+     "from": "NDLS",
+     "to": "CNB",
      "departure": "21:40",
      "leg": "return",
      "ruleId": "r1",
@@ -222,8 +219,8 @@
     {
      "id": "r1:2027-01-12:outbound",
      "date": "2027-01-12",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -232,8 +229,8 @@
     {
      "id": "r1:2027-01-12:return",
      "date": "2027-01-14",
-     "from": "MS",
-     "to": "MDU",
+     "from": "NDLS",
+     "to": "CNB",
      "departure": "21:40",
      "leg": "return",
      "ruleId": "r1",
@@ -242,8 +239,8 @@
     {
      "id": "r1:2027-01-19:outbound",
      "date": "2027-01-19",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -252,8 +249,8 @@
     {
      "id": "r1:2027-01-19:return",
      "date": "2027-01-21",
-     "from": "MS",
-     "to": "MDU",
+     "from": "NDLS",
+     "to": "CNB",
      "departure": "21:40",
      "leg": "return",
      "ruleId": "r1",
@@ -262,8 +259,8 @@
     {
      "id": "r1:2027-01-26:outbound",
      "date": "2027-01-26",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -272,8 +269,8 @@
     {
      "id": "r1:2027-01-26:return",
      "date": "2027-01-28",
-     "from": "MS",
-     "to": "MDU",
+     "from": "NDLS",
+     "to": "CNB",
      "departure": "21:40",
      "leg": "return",
      "ruleId": "r1",
@@ -282,8 +279,8 @@
     {
      "id": "r1:2027-02-02:outbound",
      "date": "2027-02-02",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -292,8 +289,8 @@
     {
      "id": "r1:2027-02-02:return",
      "date": "2027-02-04",
-     "from": "MS",
-     "to": "MDU",
+     "from": "NDLS",
+     "to": "CNB",
      "departure": "21:40",
      "leg": "return",
      "ruleId": "r1",
@@ -302,8 +299,8 @@
     {
      "id": "r1:2027-02-09:outbound",
      "date": "2027-02-09",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -312,8 +309,8 @@
     {
      "id": "r1:2027-02-09:return",
      "date": "2027-02-11",
-     "from": "MS",
-     "to": "MDU",
+     "from": "NDLS",
+     "to": "CNB",
      "departure": "21:40",
      "leg": "return",
      "ruleId": "r1",
@@ -322,8 +319,8 @@
     {
      "id": "r1:2027-02-16:outbound",
      "date": "2027-02-16",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -332,8 +329,8 @@
     {
      "id": "r1:2027-02-16:return",
      "date": "2027-02-18",
-     "from": "MS",
-     "to": "MDU",
+     "from": "NDLS",
+     "to": "CNB",
      "departure": "21:40",
      "leg": "return",
      "ruleId": "r1",
@@ -342,8 +339,8 @@
     {
      "id": "r1:2027-02-23:outbound",
      "date": "2027-02-23",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -352,8 +349,8 @@
     {
      "id": "r1:2027-02-23:return",
      "date": "2027-02-25",
-     "from": "MS",
-     "to": "MDU",
+     "from": "NDLS",
+     "to": "CNB",
      "departure": "21:40",
      "leg": "return",
      "ruleId": "r1",
@@ -362,8 +359,8 @@
     {
      "id": "r1:2027-03-02:outbound",
      "date": "2027-03-02",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -372,8 +369,8 @@
     {
      "id": "r1:2027-03-02:return",
      "date": "2027-03-04",
-     "from": "MS",
-     "to": "MDU",
+     "from": "NDLS",
+     "to": "CNB",
      "departure": "21:40",
      "leg": "return",
      "ruleId": "r1",
@@ -382,8 +379,8 @@
     {
      "id": "r1:2027-03-09:outbound",
      "date": "2027-03-09",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -392,8 +389,8 @@
     {
      "id": "r1:2027-03-09:return",
      "date": "2027-03-11",
-     "from": "MS",
-     "to": "MDU",
+     "from": "NDLS",
+     "to": "CNB",
      "departure": "21:40",
      "leg": "return",
      "ruleId": "r1",
@@ -402,8 +399,8 @@
     {
      "id": "r1:2027-03-16:outbound",
      "date": "2027-03-16",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -412,8 +409,8 @@
     {
      "id": "r1:2027-03-16:return",
      "date": "2027-03-18",
-     "from": "MS",
-     "to": "MDU",
+     "from": "NDLS",
+     "to": "CNB",
      "departure": "21:40",
      "leg": "return",
      "ruleId": "r1",
@@ -422,8 +419,8 @@
     {
      "id": "r1:2027-03-23:outbound",
      "date": "2027-03-23",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -432,8 +429,8 @@
     {
      "id": "r1:2027-03-23:return",
      "date": "2027-03-25",
-     "from": "MS",
-     "to": "MDU",
+     "from": "NDLS",
+     "to": "CNB",
      "departure": "21:40",
      "leg": "return",
      "ruleId": "r1",
@@ -442,8 +439,8 @@
     {
      "id": "r1:2027-03-30:outbound",
      "date": "2027-03-30",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -452,8 +449,8 @@
     {
      "id": "r1:2027-03-30:return",
      "date": "2027-04-01",
-     "from": "MS",
-     "to": "MDU",
+     "from": "NDLS",
+     "to": "CNB",
      "departure": "21:40",
      "leg": "return",
      "ruleId": "r1",
@@ -462,8 +459,8 @@
     {
      "id": "r1:2027-04-06:outbound",
      "date": "2027-04-06",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -472,8 +469,8 @@
     {
      "id": "r1:2027-04-06:return",
      "date": "2027-04-08",
-     "from": "MS",
-     "to": "MDU",
+     "from": "NDLS",
+     "to": "CNB",
      "departure": "21:40",
      "leg": "return",
      "ruleId": "r1",
@@ -482,8 +479,8 @@
     {
      "id": "r1:2027-04-13:outbound",
      "date": "2027-04-13",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -492,8 +489,8 @@
     {
      "id": "r1:2027-04-13:return",
      "date": "2027-04-15",
-     "from": "MS",
-     "to": "MDU",
+     "from": "NDLS",
+     "to": "CNB",
      "departure": "21:40",
      "leg": "return",
      "ruleId": "r1",
@@ -502,8 +499,8 @@
     {
      "id": "r1:2027-04-20:outbound",
      "date": "2027-04-20",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -512,8 +509,8 @@
     {
      "id": "r1:2027-04-20:return",
      "date": "2027-04-22",
-     "from": "MS",
-     "to": "MDU",
+     "from": "NDLS",
+     "to": "CNB",
      "departure": "21:40",
      "leg": "return",
      "ruleId": "r1",
@@ -522,8 +519,8 @@
     {
      "id": "r1:2027-04-27:outbound",
      "date": "2027-04-27",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -532,8 +529,8 @@
     {
      "id": "r1:2027-04-27:return",
      "date": "2027-04-29",
-     "from": "MS",
-     "to": "MDU",
+     "from": "NDLS",
+     "to": "CNB",
      "departure": "21:40",
      "leg": "return",
      "ruleId": "r1",
@@ -542,8 +539,8 @@
     {
      "id": "r1:2027-05-04:outbound",
      "date": "2027-05-04",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -552,8 +549,8 @@
     {
      "id": "r1:2027-05-04:return",
      "date": "2027-05-06",
-     "from": "MS",
-     "to": "MDU",
+     "from": "NDLS",
+     "to": "CNB",
      "departure": "21:40",
      "leg": "return",
      "ruleId": "r1",
@@ -562,8 +559,8 @@
     {
      "id": "r1:2027-05-11:outbound",
      "date": "2027-05-11",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -572,8 +569,8 @@
     {
      "id": "r1:2027-05-11:return",
      "date": "2027-05-13",
-     "from": "MS",
-     "to": "MDU",
+     "from": "NDLS",
+     "to": "CNB",
      "departure": "21:40",
      "leg": "return",
      "ruleId": "r1",
@@ -585,9 +582,9 @@
    "name": "every 2 weeks Mon+Thu, no return",
    "rule": {
     "id": "r1",
-    "name": "Weekly Office Travel",
-    "from": "MDU",
-    "to": "MS",
+    "name": "Weekly Trip",
+    "from": "CNB",
+    "to": "NDLS",
     "train": "",
     "travelClass": "",
     "windowDays": 60,
@@ -611,7 +608,6 @@
    "settings": {
     "cancellationTime": "09:00",
     "cancellationEnabled": true,
-    "emailEnabled": false,
     "telegramEnabled": false,
     "telegramChatId": "",
     "telegramProviderId": "",
@@ -619,7 +615,6 @@
     "routineHorizonMode": "months",
     "routineMonthsAhead": 2,
     "routineTicketCount": 26,
-    "whatsappEnabled": false,
     "sidebarCollapsed": false,
     "bookingWindowDays": 60,
     "theme": "light",
@@ -636,15 +631,14 @@
      "previous_evening": "20:00",
      "morning": "07:00",
      "opening": "07:55"
-    },
-    "whatsappNumber": ""
+    }
    },
    "expected": [
     {
      "id": "r1:2026-11-16:outbound",
      "date": "2026-11-16",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -653,8 +647,8 @@
     {
      "id": "r1:2026-11-19:outbound",
      "date": "2026-11-19",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -663,8 +657,8 @@
     {
      "id": "r1:2026-11-30:outbound",
      "date": "2026-11-30",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -673,8 +667,8 @@
     {
      "id": "r1:2026-12-03:outbound",
      "date": "2026-12-03",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -683,8 +677,8 @@
     {
      "id": "r1:2026-12-14:outbound",
      "date": "2026-12-14",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -693,8 +687,8 @@
     {
      "id": "r1:2026-12-17:outbound",
      "date": "2026-12-17",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -703,8 +697,8 @@
     {
      "id": "r1:2026-12-28:outbound",
      "date": "2026-12-28",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -713,8 +707,8 @@
     {
      "id": "r1:2026-12-31:outbound",
      "date": "2026-12-31",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -723,8 +717,8 @@
     {
      "id": "r1:2027-01-11:outbound",
      "date": "2027-01-11",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -736,9 +730,9 @@
    "name": "count mode: 5 journeys",
    "rule": {
     "id": "r1",
-    "name": "Weekly Office Travel",
-    "from": "MDU",
-    "to": "MS",
+    "name": "Weekly Trip",
+    "from": "CNB",
+    "to": "NDLS",
     "train": "",
     "travelClass": "",
     "windowDays": 60,
@@ -761,7 +755,6 @@
    "settings": {
     "cancellationTime": "09:00",
     "cancellationEnabled": true,
-    "emailEnabled": false,
     "telegramEnabled": false,
     "telegramChatId": "",
     "telegramProviderId": "",
@@ -769,7 +762,6 @@
     "routineHorizonMode": "count",
     "routineMonthsAhead": 6,
     "routineTicketCount": 5,
-    "whatsappEnabled": false,
     "sidebarCollapsed": false,
     "bookingWindowDays": 60,
     "theme": "light",
@@ -786,15 +778,14 @@
      "previous_evening": "20:00",
      "morning": "07:00",
      "opening": "07:55"
-    },
-    "whatsappNumber": ""
+    }
    },
    "expected": [
     {
      "id": "r1:2026-11-17:outbound",
      "date": "2026-11-17",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -803,8 +794,8 @@
     {
      "id": "r1:2026-11-24:outbound",
      "date": "2026-11-24",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -813,8 +804,8 @@
     {
      "id": "r1:2026-12-01:outbound",
      "date": "2026-12-01",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -823,8 +814,8 @@
     {
      "id": "r1:2026-12-08:outbound",
      "date": "2026-12-08",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -833,8 +824,8 @@
     {
      "id": "r1:2026-12-15:outbound",
      "date": "2026-12-15",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -846,9 +837,9 @@
    "name": "end date and excluded dates",
    "rule": {
     "id": "r1",
-    "name": "Weekly Office Travel",
-    "from": "MDU",
-    "to": "MS",
+    "name": "Weekly Trip",
+    "from": "CNB",
+    "to": "NDLS",
     "train": "",
     "travelClass": "",
     "windowDays": 60,
@@ -874,7 +865,6 @@
    "settings": {
     "cancellationTime": "09:00",
     "cancellationEnabled": true,
-    "emailEnabled": false,
     "telegramEnabled": false,
     "telegramChatId": "",
     "telegramProviderId": "",
@@ -882,7 +872,6 @@
     "routineHorizonMode": "months",
     "routineMonthsAhead": 6,
     "routineTicketCount": 26,
-    "whatsappEnabled": false,
     "sidebarCollapsed": false,
     "bookingWindowDays": 60,
     "theme": "light",
@@ -899,15 +888,14 @@
      "previous_evening": "20:00",
      "morning": "07:00",
      "opening": "07:55"
-    },
-    "whatsappNumber": ""
+    }
    },
    "expected": [
     {
      "id": "r1:2026-11-24:outbound",
      "date": "2026-11-24",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -916,8 +904,8 @@
     {
      "id": "r1:2026-11-24:return",
      "date": "2026-11-26",
-     "from": "MS",
-     "to": "MDU",
+     "from": "NDLS",
+     "to": "CNB",
      "departure": "21:40",
      "leg": "return",
      "ruleId": "r1",
@@ -926,8 +914,8 @@
     {
      "id": "r1:2026-12-08:outbound",
      "date": "2026-12-08",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -936,8 +924,8 @@
     {
      "id": "r1:2026-12-08:return",
      "date": "2026-12-10",
-     "from": "MS",
-     "to": "MDU",
+     "from": "NDLS",
+     "to": "CNB",
      "departure": "21:40",
      "leg": "return",
      "ruleId": "r1",
@@ -946,8 +934,8 @@
     {
      "id": "r1:2026-12-15:outbound",
      "date": "2026-12-15",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -956,8 +944,8 @@
     {
      "id": "r1:2026-12-15:return",
      "date": "2026-12-17",
-     "from": "MS",
-     "to": "MDU",
+     "from": "NDLS",
+     "to": "CNB",
      "departure": "21:40",
      "leg": "return",
      "ruleId": "r1",
@@ -966,8 +954,8 @@
     {
      "id": "r1:2026-12-22:outbound",
      "date": "2026-12-22",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -976,8 +964,8 @@
     {
      "id": "r1:2026-12-22:return",
      "date": "2026-12-24",
-     "from": "MS",
-     "to": "MDU",
+     "from": "NDLS",
+     "to": "CNB",
      "departure": "21:40",
      "leg": "return",
      "ruleId": "r1",
@@ -986,8 +974,8 @@
     {
      "id": "r1:2026-12-29:outbound",
      "date": "2026-12-29",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -996,8 +984,8 @@
     {
      "id": "r1:2026-12-29:return",
      "date": "2026-12-31",
-     "from": "MS",
-     "to": "MDU",
+     "from": "NDLS",
+     "to": "CNB",
      "departure": "21:40",
      "leg": "return",
      "ruleId": "r1",
@@ -1009,9 +997,9 @@
    "name": "start in the future",
    "rule": {
     "id": "r1",
-    "name": "Weekly Office Travel",
-    "from": "MDU",
-    "to": "MS",
+    "name": "Weekly Trip",
+    "from": "CNB",
+    "to": "NDLS",
     "train": "",
     "travelClass": "",
     "windowDays": 60,
@@ -1034,7 +1022,6 @@
    "settings": {
     "cancellationTime": "09:00",
     "cancellationEnabled": true,
-    "emailEnabled": false,
     "telegramEnabled": false,
     "telegramChatId": "",
     "telegramProviderId": "",
@@ -1042,7 +1029,6 @@
     "routineHorizonMode": "months",
     "routineMonthsAhead": 3,
     "routineTicketCount": 26,
-    "whatsappEnabled": false,
     "sidebarCollapsed": false,
     "bookingWindowDays": 60,
     "theme": "light",
@@ -1059,15 +1045,14 @@
      "previous_evening": "20:00",
      "morning": "07:00",
      "opening": "07:55"
-    },
-    "whatsappNumber": ""
+    }
    },
    "expected": [
     {
      "id": "r1:2027-01-05:outbound",
      "date": "2027-01-05",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1076,8 +1061,8 @@
     {
      "id": "r1:2027-01-05:return",
      "date": "2027-01-07",
-     "from": "MS",
-     "to": "MDU",
+     "from": "NDLS",
+     "to": "CNB",
      "departure": "21:40",
      "leg": "return",
      "ruleId": "r1",
@@ -1086,8 +1071,8 @@
     {
      "id": "r1:2027-01-12:outbound",
      "date": "2027-01-12",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1096,8 +1081,8 @@
     {
      "id": "r1:2027-01-12:return",
      "date": "2027-01-14",
-     "from": "MS",
-     "to": "MDU",
+     "from": "NDLS",
+     "to": "CNB",
      "departure": "21:40",
      "leg": "return",
      "ruleId": "r1",
@@ -1106,8 +1091,8 @@
     {
      "id": "r1:2027-01-19:outbound",
      "date": "2027-01-19",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1116,8 +1101,8 @@
     {
      "id": "r1:2027-01-19:return",
      "date": "2027-01-21",
-     "from": "MS",
-     "to": "MDU",
+     "from": "NDLS",
+     "to": "CNB",
      "departure": "21:40",
      "leg": "return",
      "ruleId": "r1",
@@ -1126,8 +1111,8 @@
     {
      "id": "r1:2027-01-26:outbound",
      "date": "2027-01-26",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1136,8 +1121,8 @@
     {
      "id": "r1:2027-01-26:return",
      "date": "2027-01-28",
-     "from": "MS",
-     "to": "MDU",
+     "from": "NDLS",
+     "to": "CNB",
      "departure": "21:40",
      "leg": "return",
      "ruleId": "r1",
@@ -1146,8 +1131,8 @@
     {
      "id": "r1:2027-02-02:outbound",
      "date": "2027-02-02",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1156,8 +1141,8 @@
     {
      "id": "r1:2027-02-02:return",
      "date": "2027-02-04",
-     "from": "MS",
-     "to": "MDU",
+     "from": "NDLS",
+     "to": "CNB",
      "departure": "21:40",
      "leg": "return",
      "ruleId": "r1",
@@ -1166,8 +1151,8 @@
     {
      "id": "r1:2027-02-09:outbound",
      "date": "2027-02-09",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1176,8 +1161,8 @@
     {
      "id": "r1:2027-02-09:return",
      "date": "2027-02-11",
-     "from": "MS",
-     "to": "MDU",
+     "from": "NDLS",
+     "to": "CNB",
      "departure": "21:40",
      "leg": "return",
      "ruleId": "r1",
@@ -1189,9 +1174,9 @@
    "name": "paused",
    "rule": {
     "id": "r1",
-    "name": "Weekly Office Travel",
-    "from": "MDU",
-    "to": "MS",
+    "name": "Weekly Trip",
+    "from": "CNB",
+    "to": "NDLS",
     "train": "",
     "travelClass": "",
     "windowDays": 60,
@@ -1214,7 +1199,6 @@
    "settings": {
     "cancellationTime": "09:00",
     "cancellationEnabled": true,
-    "emailEnabled": false,
     "telegramEnabled": false,
     "telegramChatId": "",
     "telegramProviderId": "",
@@ -1222,7 +1206,6 @@
     "routineHorizonMode": "months",
     "routineMonthsAhead": 6,
     "routineTicketCount": 26,
-    "whatsappEnabled": false,
     "sidebarCollapsed": false,
     "bookingWindowDays": 60,
     "theme": "light",
@@ -1239,8 +1222,7 @@
      "previous_evening": "20:00",
      "morning": "07:00",
      "opening": "07:55"
-    },
-    "whatsappNumber": ""
+    }
    },
    "expected": []
   },
@@ -1248,9 +1230,9 @@
    "name": "monthly on the 15th",
    "rule": {
     "id": "r1",
-    "name": "Weekly Office Travel",
-    "from": "MDU",
-    "to": "MS",
+    "name": "Weekly Trip",
+    "from": "CNB",
+    "to": "NDLS",
     "train": "",
     "travelClass": "",
     "windowDays": 60,
@@ -1281,7 +1263,6 @@
    "settings": {
     "cancellationTime": "09:00",
     "cancellationEnabled": true,
-    "emailEnabled": false,
     "telegramEnabled": false,
     "telegramChatId": "",
     "telegramProviderId": "",
@@ -1289,7 +1270,6 @@
     "routineHorizonMode": "months",
     "routineMonthsAhead": 6,
     "routineTicketCount": 26,
-    "whatsappEnabled": false,
     "sidebarCollapsed": false,
     "bookingWindowDays": 60,
     "theme": "light",
@@ -1306,15 +1286,14 @@
      "previous_evening": "20:00",
      "morning": "07:00",
      "opening": "07:55"
-    },
-    "whatsappNumber": ""
+    }
    },
    "expected": [
     {
      "id": "r1:2026-11-15:outbound",
      "date": "2026-11-15",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1323,8 +1302,8 @@
     {
      "id": "r1:2026-12-15:outbound",
      "date": "2026-12-15",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1333,8 +1312,8 @@
     {
      "id": "r1:2027-01-15:outbound",
      "date": "2027-01-15",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1343,8 +1322,8 @@
     {
      "id": "r1:2027-02-15:outbound",
      "date": "2027-02-15",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1353,8 +1332,8 @@
     {
      "id": "r1:2027-03-15:outbound",
      "date": "2027-03-15",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1363,8 +1342,8 @@
     {
      "id": "r1:2027-04-15:outbound",
      "date": "2027-04-15",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1376,9 +1355,9 @@
    "name": "monthly last Friday",
    "rule": {
     "id": "r1",
-    "name": "Weekly Office Travel",
-    "from": "MDU",
-    "to": "MS",
+    "name": "Weekly Trip",
+    "from": "CNB",
+    "to": "NDLS",
     "train": "",
     "travelClass": "",
     "windowDays": 60,
@@ -1409,7 +1388,6 @@
    "settings": {
     "cancellationTime": "09:00",
     "cancellationEnabled": true,
-    "emailEnabled": false,
     "telegramEnabled": false,
     "telegramChatId": "",
     "telegramProviderId": "",
@@ -1417,7 +1395,6 @@
     "routineHorizonMode": "months",
     "routineMonthsAhead": 6,
     "routineTicketCount": 26,
-    "whatsappEnabled": false,
     "sidebarCollapsed": false,
     "bookingWindowDays": 60,
     "theme": "light",
@@ -1434,15 +1411,14 @@
      "previous_evening": "20:00",
      "morning": "07:00",
      "opening": "07:55"
-    },
-    "whatsappNumber": ""
+    }
    },
    "expected": [
     {
      "id": "r1:2026-11-27:outbound",
      "date": "2026-11-27",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1451,8 +1427,8 @@
     {
      "id": "r1:2026-12-25:outbound",
      "date": "2026-12-25",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1461,8 +1437,8 @@
     {
      "id": "r1:2027-01-29:outbound",
      "date": "2027-01-29",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1471,8 +1447,8 @@
     {
      "id": "r1:2027-02-26:outbound",
      "date": "2027-02-26",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1481,8 +1457,8 @@
     {
      "id": "r1:2027-03-26:outbound",
      "date": "2027-03-26",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1491,8 +1467,8 @@
     {
      "id": "r1:2027-04-30:outbound",
      "date": "2027-04-30",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1504,9 +1480,9 @@
    "name": "daily every 3 days",
    "rule": {
     "id": "r1",
-    "name": "Weekly Office Travel",
-    "from": "MDU",
-    "to": "MS",
+    "name": "Weekly Trip",
+    "from": "CNB",
+    "to": "NDLS",
     "train": "",
     "travelClass": "",
     "windowDays": 60,
@@ -1537,7 +1513,6 @@
    "settings": {
     "cancellationTime": "09:00",
     "cancellationEnabled": true,
-    "emailEnabled": false,
     "telegramEnabled": false,
     "telegramChatId": "",
     "telegramProviderId": "",
@@ -1545,7 +1520,6 @@
     "routineHorizonMode": "months",
     "routineMonthsAhead": 1,
     "routineTicketCount": 26,
-    "whatsappEnabled": false,
     "sidebarCollapsed": false,
     "bookingWindowDays": 60,
     "theme": "light",
@@ -1562,15 +1536,14 @@
      "previous_evening": "20:00",
      "morning": "07:00",
      "opening": "07:55"
-    },
-    "whatsappNumber": ""
+    }
    },
    "expected": [
     {
      "id": "r1:2026-11-11:outbound",
      "date": "2026-11-11",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1579,8 +1552,8 @@
     {
      "id": "r1:2026-11-14:outbound",
      "date": "2026-11-14",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1589,8 +1562,8 @@
     {
      "id": "r1:2026-11-17:outbound",
      "date": "2026-11-17",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1599,8 +1572,8 @@
     {
      "id": "r1:2026-11-20:outbound",
      "date": "2026-11-20",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1609,8 +1582,8 @@
     {
      "id": "r1:2026-11-23:outbound",
      "date": "2026-11-23",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1619,8 +1592,8 @@
     {
      "id": "r1:2026-11-26:outbound",
      "date": "2026-11-26",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1629,8 +1602,8 @@
     {
      "id": "r1:2026-11-29:outbound",
      "date": "2026-11-29",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1639,8 +1612,8 @@
     {
      "id": "r1:2026-12-02:outbound",
      "date": "2026-12-02",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1649,8 +1622,8 @@
     {
      "id": "r1:2026-12-05:outbound",
      "date": "2026-12-05",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1659,8 +1632,8 @@
     {
      "id": "r1:2026-12-08:outbound",
      "date": "2026-12-08",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1669,8 +1642,8 @@
     {
      "id": "r1:2026-12-11:outbound",
      "date": "2026-12-11",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1682,9 +1655,9 @@
    "name": "horizon at month end (31 Jan + 1 month)",
    "rule": {
     "id": "r1",
-    "name": "Weekly Office Travel",
-    "from": "MDU",
-    "to": "MS",
+    "name": "Weekly Trip",
+    "from": "CNB",
+    "to": "NDLS",
     "train": "",
     "travelClass": "",
     "windowDays": 60,
@@ -1713,7 +1686,6 @@
    "settings": {
     "cancellationTime": "09:00",
     "cancellationEnabled": true,
-    "emailEnabled": false,
     "telegramEnabled": false,
     "telegramChatId": "",
     "telegramProviderId": "",
@@ -1721,7 +1693,6 @@
     "routineHorizonMode": "months",
     "routineMonthsAhead": 1,
     "routineTicketCount": 26,
-    "whatsappEnabled": false,
     "sidebarCollapsed": false,
     "bookingWindowDays": 60,
     "theme": "light",
@@ -1738,15 +1709,14 @@
      "previous_evening": "20:00",
      "morning": "07:00",
      "opening": "07:55"
-    },
-    "whatsappNumber": ""
+    }
    },
    "expected": [
     {
      "id": "r1:2027-01-31:outbound",
      "date": "2027-01-31",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1755,8 +1725,8 @@
     {
      "id": "r1:2027-02-01:outbound",
      "date": "2027-02-01",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1765,8 +1735,8 @@
     {
      "id": "r1:2027-02-02:outbound",
      "date": "2027-02-02",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1775,8 +1745,8 @@
     {
      "id": "r1:2027-02-03:outbound",
      "date": "2027-02-03",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1785,8 +1755,8 @@
     {
      "id": "r1:2027-02-04:outbound",
      "date": "2027-02-04",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1795,8 +1765,8 @@
     {
      "id": "r1:2027-02-05:outbound",
      "date": "2027-02-05",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1805,8 +1775,8 @@
     {
      "id": "r1:2027-02-06:outbound",
      "date": "2027-02-06",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1815,8 +1785,8 @@
     {
      "id": "r1:2027-02-07:outbound",
      "date": "2027-02-07",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1825,8 +1795,8 @@
     {
      "id": "r1:2027-02-08:outbound",
      "date": "2027-02-08",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1835,8 +1805,8 @@
     {
      "id": "r1:2027-02-09:outbound",
      "date": "2027-02-09",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1845,8 +1815,8 @@
     {
      "id": "r1:2027-02-10:outbound",
      "date": "2027-02-10",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1855,8 +1825,8 @@
     {
      "id": "r1:2027-02-11:outbound",
      "date": "2027-02-11",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1865,8 +1835,8 @@
     {
      "id": "r1:2027-02-12:outbound",
      "date": "2027-02-12",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1875,8 +1845,8 @@
     {
      "id": "r1:2027-02-13:outbound",
      "date": "2027-02-13",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1885,8 +1855,8 @@
     {
      "id": "r1:2027-02-14:outbound",
      "date": "2027-02-14",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1895,8 +1865,8 @@
     {
      "id": "r1:2027-02-15:outbound",
      "date": "2027-02-15",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1905,8 +1875,8 @@
     {
      "id": "r1:2027-02-16:outbound",
      "date": "2027-02-16",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1915,8 +1885,8 @@
     {
      "id": "r1:2027-02-17:outbound",
      "date": "2027-02-17",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1925,8 +1895,8 @@
     {
      "id": "r1:2027-02-18:outbound",
      "date": "2027-02-18",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1935,8 +1905,8 @@
     {
      "id": "r1:2027-02-19:outbound",
      "date": "2027-02-19",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1945,8 +1915,8 @@
     {
      "id": "r1:2027-02-20:outbound",
      "date": "2027-02-20",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1955,8 +1925,8 @@
     {
      "id": "r1:2027-02-21:outbound",
      "date": "2027-02-21",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1965,8 +1935,8 @@
     {
      "id": "r1:2027-02-22:outbound",
      "date": "2027-02-22",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1975,8 +1945,8 @@
     {
      "id": "r1:2027-02-23:outbound",
      "date": "2027-02-23",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1985,8 +1955,8 @@
     {
      "id": "r1:2027-02-24:outbound",
      "date": "2027-02-24",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -1995,8 +1965,8 @@
     {
      "id": "r1:2027-02-25:outbound",
      "date": "2027-02-25",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -2005,8 +1975,8 @@
     {
      "id": "r1:2027-02-26:outbound",
      "date": "2027-02-26",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -2015,8 +1985,8 @@
     {
      "id": "r1:2027-02-27:outbound",
      "date": "2027-02-27",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -2025,8 +1995,8 @@
     {
      "id": "r1:2027-02-28:outbound",
      "date": "2027-02-28",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "departure": "23:10",
      "leg": "outbound",
      "ruleId": "r1",
@@ -2039,8 +2009,8 @@
   {
    "journey": {
     "id": "j",
-    "from": "MDU",
-    "to": "MS",
+    "from": "CNB",
+    "to": "NDLS",
     "date": "2027-01-12",
     "departure": "23:10",
     "train": "",
@@ -2059,8 +2029,8 @@
   {
    "journey": {
     "id": "j",
-    "from": "MDU",
-    "to": "MS",
+    "from": "CNB",
+    "to": "NDLS",
     "date": "2027-03-01",
     "departure": "23:10",
     "train": "",
@@ -2079,8 +2049,8 @@
   {
    "journey": {
     "id": "j",
-    "from": "MDU",
-    "to": "MS",
+    "from": "CNB",
+    "to": "NDLS",
     "date": "2027-01-12",
     "departure": "23:10",
     "train": "",
@@ -2102,8 +2072,8 @@
   {
    "journey": {
     "id": "j",
-    "from": "MDU",
-    "to": "MS",
+    "from": "CNB",
+    "to": "NDLS",
     "date": "2027-01-12",
     "departure": "23:10",
     "train": "",
@@ -2129,8 +2099,8 @@
    "journeys": [
     {
      "id": "j",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "date": "2026-11-09",
      "departure": "23:10",
      "train": "",
@@ -2158,8 +2128,8 @@
    "journeys": [
     {
      "id": "a",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "date": "2027-01-12",
      "departure": "23:10",
      "train": "",
@@ -2173,8 +2143,8 @@
     },
     {
      "id": "b",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "date": "2027-01-12",
      "departure": "23:10",
      "train": "",
@@ -2210,8 +2180,8 @@
    "journeys": [
     {
      "id": "j",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "date": "2027-01-12",
      "departure": "23:10",
      "train": "",
@@ -2239,8 +2209,8 @@
    "journeys": [
     {
      "id": "j",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "date": "2027-01-12",
      "departure": "23:10",
      "train": "",
@@ -2270,8 +2240,8 @@
    "journeys": [
     {
      "id": "j",
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "date": "2027-01-12",
      "departure": "23:10",
      "train": "",
@@ -2302,8 +2272,8 @@
    "version": 1,
    "journeys": [
     {
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "train": "",
      "trainName": "",
      "trainNumber": "",
@@ -2321,8 +2291,8 @@
      "leg": "outbound"
     },
     {
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "train": "",
      "trainName": "",
      "trainNumber": "",
@@ -2340,8 +2310,8 @@
      "leg": "outbound"
     },
     {
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "train": "",
      "trainName": "",
      "trainNumber": "",
@@ -2359,8 +2329,8 @@
      "leg": "outbound"
     },
     {
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "train": "",
      "trainName": "",
      "trainNumber": "",
@@ -2378,8 +2348,8 @@
      "leg": "outbound"
     },
     {
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "train": "",
      "trainName": "",
      "trainNumber": "",
@@ -2397,8 +2367,8 @@
      "leg": "outbound"
     },
     {
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "train": "",
      "trainName": "",
      "trainNumber": "",
@@ -2416,8 +2386,8 @@
      "leg": "outbound"
     },
     {
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "train": "",
      "trainName": "",
      "trainNumber": "",
@@ -2435,8 +2405,8 @@
      "leg": "outbound"
     },
     {
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "train": "",
      "trainName": "",
      "trainNumber": "",
@@ -2454,8 +2424,8 @@
      "leg": "outbound"
     },
     {
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "train": "",
      "trainName": "",
      "trainNumber": "",
@@ -2473,8 +2443,8 @@
      "leg": "outbound"
     },
     {
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "train": "",
      "trainName": "",
      "trainNumber": "",
@@ -2492,8 +2462,8 @@
      "leg": "outbound"
     },
     {
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "train": "",
      "trainName": "",
      "trainNumber": "",
@@ -2511,8 +2481,8 @@
      "leg": "outbound"
     },
     {
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "train": "",
      "trainName": "",
      "trainNumber": "",
@@ -2530,8 +2500,8 @@
      "leg": "outbound"
     },
     {
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "train": "",
      "trainName": "",
      "trainNumber": "",
@@ -2549,8 +2519,8 @@
      "leg": "outbound"
     },
     {
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "train": "",
      "trainName": "",
      "trainNumber": "",
@@ -2568,8 +2538,8 @@
      "leg": "outbound"
     },
     {
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "train": "",
      "trainName": "",
      "trainNumber": "",
@@ -2587,8 +2557,8 @@
      "leg": "outbound"
     },
     {
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "train": "",
      "trainName": "",
      "trainNumber": "",
@@ -2606,8 +2576,8 @@
      "leg": "outbound"
     },
     {
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "train": "",
      "trainName": "",
      "trainNumber": "",
@@ -2625,8 +2595,8 @@
      "leg": "outbound"
     },
     {
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "train": "",
      "trainName": "",
      "trainNumber": "",
@@ -2644,8 +2614,8 @@
      "leg": "outbound"
     },
     {
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "train": "",
      "trainName": "",
      "trainNumber": "",
@@ -2663,8 +2633,8 @@
      "leg": "outbound"
     },
     {
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "train": "",
      "trainName": "",
      "trainNumber": "",
@@ -2682,8 +2652,8 @@
      "leg": "outbound"
     },
     {
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "train": "",
      "trainName": "",
      "trainNumber": "",
@@ -2701,8 +2671,8 @@
      "leg": "outbound"
     },
     {
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "train": "",
      "trainName": "",
      "trainNumber": "",
@@ -2720,8 +2690,8 @@
      "leg": "outbound"
     },
     {
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "train": "",
      "trainName": "",
      "trainNumber": "",
@@ -2739,8 +2709,8 @@
      "leg": "outbound"
     },
     {
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "train": "",
      "trainName": "",
      "trainNumber": "",
@@ -2758,8 +2728,8 @@
      "leg": "outbound"
     },
     {
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "train": "",
      "trainName": "",
      "trainNumber": "",
@@ -2777,8 +2747,8 @@
      "leg": "outbound"
     },
     {
-     "from": "MDU",
-     "to": "MS",
+     "from": "CNB",
+     "to": "NDLS",
      "train": "",
      "trainName": "",
      "trainNumber": "",
@@ -2799,9 +2769,9 @@
    "rules": [
     {
      "id": "r1",
-     "name": "Weekly Office Travel",
-     "from": "MDU",
-     "to": "MS",
+     "name": "Weekly Trip",
+     "from": "CNB",
+     "to": "NDLS",
      "train": "",
      "travelClass": "",
      "windowDays": 60,
@@ -2825,7 +2795,6 @@
    "settings": {
     "cancellationTime": "09:00",
     "cancellationEnabled": true,
-    "emailEnabled": false,
     "telegramEnabled": false,
     "telegramChatId": "",
     "telegramProviderId": "",
@@ -2833,7 +2802,6 @@
     "routineHorizonMode": "months",
     "routineMonthsAhead": 6,
     "routineTicketCount": 26,
-    "whatsappEnabled": false,
     "sidebarCollapsed": false,
     "bookingWindowDays": 60,
     "theme": "light",
@@ -2850,15 +2818,14 @@
      "previous_evening": "20:00",
      "morning": "07:00",
      "opening": "07:55"
-    },
-    "whatsappNumber": ""
+    }
    }
   },
   "rule": {
    "id": "r1",
-   "name": "Weekly Office Travel",
-   "from": "MDU",
-   "to": "MS",
+   "name": "Weekly Trip",
+   "from": "CNB",
+   "to": "NDLS",
    "train": "",
    "travelClass": "",
    "windowDays": 60,
@@ -3015,8 +2982,8 @@
   {
    "journey": {
     "id": "j",
-    "from": "MDU",
-    "to": "MS",
+    "from": "CNB",
+    "to": "NDLS",
     "date": "2027-01-12",
     "departure": "23:10",
     "train": "",
@@ -3035,8 +3002,8 @@
   {
    "journey": {
     "id": "j",
-    "from": "MDU",
-    "to": "MS",
+    "from": "CNB",
+    "to": "NDLS",
     "date": "2027-01-12",
     "departure": "06:00",
     "train": "",
@@ -3055,8 +3022,8 @@
   {
    "journey": {
     "id": "j",
-    "from": "MDU",
-    "to": "MS",
+    "from": "CNB",
+    "to": "NDLS",
     "date": "2027-01-12",
     "departure": "21:40",
     "train": "",
@@ -3074,8 +3041,8 @@
   {
    "journey": {
     "id": "j",
-    "from": "MDU",
-    "to": "MS",
+    "from": "CNB",
+    "to": "NDLS",
     "date": "2027-01-12",
     "departure": "21:40",
     "train": "",
@@ -3093,15 +3060,15 @@
  ],
  "parse": [
   {
-   "input": "PNR No: 1234567890\nTrain No./Name: 12637 / PANDIAN EXP\nClass: 3A\nDate of Journey: 01/12/2026\nFrom: CHENNAI\nTo: MADURAI\nCoach: B1\nSeat No: 42\nBerth: LB\nDeparture Time: 21:30",
+   "input": "PNR No: 1234567890\nTrain No./Name: 12347 / SAMPLE EXP\nClass: 3A\nDate of Journey: 01/12/2026\nFrom: NEW DELHI\nTo: KANPUR\nCoach: B1\nSeat No: 42\nBerth: LB\nDeparture Time: 21:30",
    "expected": {
     "pnr": "1234567890",
-    "trainNumber": "12637",
-    "trainName": "PANDIAN EXP",
+    "trainNumber": "12347",
+    "trainName": "SAMPLE EXP",
     "travelClass": "3A",
     "date": "2026-12-01",
-    "from": "CHENNAI",
-    "to": "MADURAI",
+    "from": "NEW DELHI",
+    "to": "KANPUR",
     "coach": "B1",
     "seat": "42",
     "berth": "LB",
@@ -3109,10 +3076,10 @@
    }
   },
   {
-   "input": "{\"PNR\":1234567890,\"trainNo\":\"12637\",\"trainName\":\"Express\",\"seatNo\":42,\"berthType\":\"Lower\",\"journeyDate\":\"01-12-2026\"}",
+   "input": "{\"PNR\":1234567890,\"trainNo\":\"12347\",\"trainName\":\"Express\",\"seatNo\":42,\"berthType\":\"Lower\",\"journeyDate\":\"01-12-2026\"}",
    "expected": {
     "date": "2026-12-01",
-    "trainNumber": "12637",
+    "trainNumber": "12347",
     "trainName": "Express",
     "pnr": "1234567890",
     "seat": "42",
@@ -3157,14 +3124,14 @@
    }
   },
   {
-   "input": "PNR:1234567890,TrainNo:12637,TrainName:PANDIAN EXP,From:CHENNAI,To:MADURAI,Class:AC 3 Tier (3A),Coach:B1,SeatNo:42,BerthType:LOWER,DepartureTime:21:30",
+   "input": "PNR:1234567890,TrainNo:12347,TrainName:SAMPLE EXP,From:NEW DELHI,To:KANPUR,Class:AC 3 Tier (3A),Coach:B1,SeatNo:42,BerthType:LOWER,DepartureTime:21:30",
    "expected": {
     "pnr": "1234567890",
-    "trainNumber": "12637",
-    "trainName": "PANDIAN EXP",
+    "trainNumber": "12347",
+    "trainName": "SAMPLE EXP",
     "travelClass": "3A",
-    "from": "CHENNAI",
-    "to": "MADURAI",
+    "from": "NEW DELHI",
+    "to": "KANPUR",
     "coach": "B1",
     "seat": "42",
     "berth": "LOWER",
@@ -3181,15 +3148,15 @@
    }
   },
   {
-   "input": "Electronic Reservation Slip (ERS)-Normal User\nBooked From Boarding At To\nMADURAI JN. (MDU) MADURAI JN. (MDU) CHENNAI EGMORE (MS)\nStart Date* 05-Jan-2027 Departure* N.A. Arrival* N.A.\nPNR Train No./Name Class\n9876543210 12632 / NELLAI SF EXP SLEEPER CLASS (SL)\nQuota Distance Booking Date\nGENERAL (GN) 497 KM 06-Nov-2026 08:01:04 HRS\nPassenger Details\n# Name Age Gender Booking Status Current Status\n1. PASSENGER 25 M CNF/S7/27/UPPER CNF /S7/27/UPPER",
+   "input": "Electronic Reservation Slip (ERS)-Normal User\nBooked From Boarding At To\nKANPUR CENTRAL. (CNB) KANPUR CENTRAL. (CNB) NEW DELHI (NDLS)\nStart Date* 05-Jan-2027 Departure* N.A. Arrival* N.A.\nPNR Train No./Name Class\n9876543210 12342 / DEMO SF EXP SLEEPER CLASS (SL)\nQuota Distance Booking Date\nGENERAL (GN) 497 KM 06-Nov-2026 08:01:04 HRS\nPassenger Details\n# Name Age Gender Booking Status Current Status\n1. PASSENGER 25 M CNF/S7/27/UPPER CNF /S7/27/UPPER",
    "expected": {
     "pnr": "9876543210",
-    "trainNumber": "12632",
-    "trainName": "NELLAI SF EXP",
+    "trainNumber": "12342",
+    "trainName": "DEMO SF EXP",
     "travelClass": "SL",
     "date": "2027-01-05",
-    "from": "MDU",
-    "to": "MS",
+    "from": "CNB",
+    "to": "NDLS",
     "coach": "S7",
     "seat": "27",
     "berth": "UPPER",
@@ -3197,15 +3164,15 @@
    }
   },
   {
-   "input": "PNR\n4123456789\nTrain No./Name\n12636/VAIGAI SF EXP\nClass\nAC CHAIR CAR (CC)\nQuota\nTATKAL (TQ)\nBooked From\nMADURAI JN (MDU)\nStart Date* 05-Jan-2027\nTo\nCHENNAI EGMORE (MS)\nBooking Status Current Status\n1. A 30 M CNF/D2/45/WS CNF/D2/45/WS",
+   "input": "PNR\n4123456789\nTrain No./Name\n12346/TEST SF EXP\nClass\nAC CHAIR CAR (CC)\nQuota\nTATKAL (TQ)\nBooked From\nKANPUR CENTRAL (CNB)\nStart Date* 05-Jan-2027\nTo\nNEW DELHI (NDLS)\nBooking Status Current Status\n1. A 30 M CNF/D2/45/WS CNF/D2/45/WS",
    "expected": {
     "pnr": "4123456789",
-    "trainNumber": "12636",
-    "trainName": "VAIGAI SF EXP",
+    "trainNumber": "12346",
+    "trainName": "TEST SF EXP",
     "travelClass": "CC",
     "date": "2027-01-05",
-    "from": "MDU",
-    "to": "MS",
+    "from": "CNB",
+    "to": "NDLS",
     "coach": "D2",
     "seat": "45",
     "berth": "WS",
@@ -3266,15 +3233,15 @@
    }
   },
   {
-   "input": "PNR No.:9876543210\nTXN ID:100000000001\nPassenger Name:TEST USER\nGender:Male\nAge:30\nStatus:CNF/S4/6/UPPER\nQuota:GENERAL (GN)\nTrain No.:12345\nTrain Name:SAMPLE SF EXP\nDate Of Journey:07-Jan-2027\nBoarding Station:CHENNAI EGMORE - MS\nClass:SLEEPER CLASS (SL)\nFrom:CHENNAI EGMORE - MS\nTo:MADURAI JN. - MDU\nTicket Fare: Rs340.0",
+   "input": "PNR No.:9876543210\nTXN ID:100000000001\nPassenger Name:TEST USER\nGender:Male\nAge:30\nStatus:CNF/S4/6/UPPER\nQuota:GENERAL (GN)\nTrain No.:12345\nTrain Name:SAMPLE SF EXP\nDate Of Journey:07-Jan-2027\nBoarding Station:NEW DELHI - NDLS\nClass:SLEEPER CLASS (SL)\nFrom:NEW DELHI - NDLS\nTo:KANPUR CENTRAL. - CNB\nTicket Fare: Rs340.0",
    "expected": {
     "pnr": "9876543210",
     "trainNumber": "12345",
     "trainName": "SAMPLE SF EXP",
     "travelClass": "SL",
     "date": "2027-01-07",
-    "from": "MS",
-    "to": "MDU",
+    "from": "NDLS",
+    "to": "CNB",
     "coach": "S4",
     "seat": "6",
     "berth": "UPPER",
@@ -3282,15 +3249,15 @@
    }
   },
   {
-   "input": "PNR No.:9876543210,TXN ID:100000000001,Passenger Name:TEST USER,Gender:Male,Age:30,Status:CNF/S4/6/UPPER,Quota:GENERAL (GN),Train No.:12345,Train Name:SAMPLE SF EXP,Date Of Journey:07-Jan-2027,Boarding Station:CHENNAI EGMORE - MS,Class:SLEEPER CLASS (SL),From:CHENNAI EGMORE - MS,To:MADURAI JN. - MDU,Ticket Fare: Rs340.0",
+   "input": "PNR No.:9876543210,TXN ID:100000000001,Passenger Name:TEST USER,Gender:Male,Age:30,Status:CNF/S4/6/UPPER,Quota:GENERAL (GN),Train No.:12345,Train Name:SAMPLE SF EXP,Date Of Journey:07-Jan-2027,Boarding Station:NEW DELHI - NDLS,Class:SLEEPER CLASS (SL),From:NEW DELHI - NDLS,To:KANPUR CENTRAL. - CNB,Ticket Fare: Rs340.0",
    "expected": {
     "pnr": "9876543210",
     "trainNumber": "12345",
     "trainName": "SAMPLE SF EXP",
     "travelClass": "SL",
     "date": "2027-01-07",
-    "from": "MS",
-    "to": "MDU",
+    "from": "NDLS",
+    "to": "CNB",
     "coach": "S4",
     "seat": "6",
     "berth": "UPPER",
@@ -3521,8 +3488,8 @@
  "journeys": [
   {
    "id": "a",
-   "from": "MDU",
-   "to": "MS",
+   "from": "CNB",
+   "to": "NDLS",
    "date": "2027-01-05",
    "departure": "23:10",
    "train": "",
@@ -3535,8 +3502,8 @@
   },
   {
    "id": "b",
-   "from": "MS",
-   "to": "MDU",
+   "from": "NDLS",
+   "to": "CNB",
    "date": "2027-01-05",
    "departure": "23:10",
    "train": "",
@@ -3549,8 +3516,8 @@
   },
   {
    "id": "c",
-   "from": "MS",
-   "to": "MDU",
+   "from": "NDLS",
+   "to": "CNB",
    "date": "2027-01-07",
    "departure": "23:10",
    "train": "",
@@ -3563,8 +3530,8 @@
   },
   {
    "id": "d",
-   "from": "MS",
-   "to": "MDU",
+   "from": "NDLS",
+   "to": "CNB",
    "date": "2027-01-07",
    "departure": "23:10",
    "train": "",
@@ -3577,8 +3544,8 @@
   },
   {
    "id": "e",
-   "from": "MDU",
-   "to": "MS",
+   "from": "CNB",
+   "to": "NDLS",
    "date": "2027-01-09",
    "departure": "23:10",
    "train": "",
@@ -3594,8 +3561,8 @@
   {
    "details": {
     "date": "2027-01-05",
-    "from": "MDU",
-    "to": "MS"
+    "from": "CNB",
+    "to": "NDLS"
    },
    "expected": {
     "kind": "matched",
@@ -3606,8 +3573,8 @@
   {
    "details": {
     "date": "2027-01-07",
-    "from": "MS",
-    "to": "MDU",
+    "from": "NDLS",
+    "to": "CNB",
     "pnr": "1234567890"
    },
    "expected": {
@@ -3619,8 +3586,8 @@
   {
    "details": {
     "date": "2027-01-07",
-    "from": "MS",
-    "to": "MDU"
+    "from": "NDLS",
+    "to": "CNB"
    },
    "expected": {
     "kind": "check",
@@ -3634,8 +3601,8 @@
   {
    "details": {
     "date": "2027-01-05",
-    "from": "TBM",
-    "to": "CGL"
+    "from": "GZB",
+    "to": "ALJN"
    },
    "expected": {
     "kind": "check",
@@ -3649,8 +3616,8 @@
   {
    "details": {
     "date": "2027-01-09",
-    "from": "MDU",
-    "to": "MS"
+    "from": "CNB",
+    "to": "NDLS"
    },
    "expected": {
     "kind": "create",
@@ -3660,8 +3627,8 @@
   },
   {
    "details": {
-    "from": "MDU",
-    "to": "MS"
+    "from": "CNB",
+    "to": "NDLS"
    },
    "expected": {
     "kind": "check",
@@ -3672,8 +3639,8 @@
   {
    "details": {
     "date": "2027-01-05",
-    "from": "MADURAI",
-    "to": "MS"
+    "from": "KANPUR",
+    "to": "NDLS"
    },
    "expected": {
     "kind": "check",

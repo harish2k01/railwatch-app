@@ -65,6 +65,7 @@ private sealed interface Sheet {
     data class BookAgain(val id: String) : Sheet
     data object Add : Sheet
     data object Inbox : Sheet
+    data object Lists : Sheet
     data class TimeOff(val range: dev.railwatch.shared.domain.TimeOffRange?) : Sheet
 }
 
@@ -94,7 +95,7 @@ private fun AppBody(model: AppModel, shared: List<Uri>, consumeShared: () -> Uni
     var info by remember { mutableStateOf<String?>(null) }
     val confirm: (String, () -> Unit) -> Unit = { q, run -> ask = q to run }
     // Saved plans that couldn't be read were set aside, not overwritten: say so, and point to the way back.
-    LaunchedEffect(Unit) { if (model.recoveredFromUnreadable) ask = "Your saved plans couldn't be read, so RailWatch started empty. The old file was kept safe on this phone. Restore from your latest backup now?" to { tab = Tab.You } }
+    LaunchedEffect(Unit) { if (model.recoveredFromUnreadable) ask = "Your saved plans couldn't be read, so RailWatch started empty. The old file was kept safe on this phone. Restore from your latest exported file now?" to { tab = Tab.You } }
     // A ticket shared from another app opens the import sheet.
     LaunchedEffect(shared) { if (shared.isNotEmpty()) { sheet = Sheet.Import(shared); consumeShared() } }
     // A notification opens its journey (booking reminders open the booking-day screen).
@@ -134,6 +135,7 @@ private fun AppBody(model: AppModel, shared: List<Uri>, consumeShared: () -> Uni
                 unread = remember(sheet) { dev.railwatch.app.data.Inbox.items(context).count { !it.read } }, newRoutine = { sheet = Sheet.Routine(null) }, seeAll = { tab = Tab.Journeys }, contentPadding = pad)
             Tab.Journeys -> JourneysScreen(model, open = openJourney, confirm = confirm, contentPadding = pad)
             Tab.Tickets -> dev.railwatch.app.ui.screens.TicketsScreen(model, { sheet = Sheet.Pass(it.id) }, pad)
+            Tab.Plan -> YouScreen(model, editRoutine = { sheet = Sheet.Routine(it) }, open = openJourney, showTicket = { sheet = Sheet.Pass(it.id) }, info = { info = it }, contentPadding = pad, editTimeOff = { sheet = Sheet.TimeOff(it) }, plan = true)
             Tab.You -> YouScreen(model, editRoutine = { sheet = Sheet.Routine(it) }, open = openJourney, showTicket = { sheet = Sheet.Pass(it.id) }, info = { info = it }, contentPadding = pad, editTimeOff = { sheet = Sheet.TimeOff(it) }, tour = { touring = true })
         } }
         // Content scrolls under a strip the colour of the page, so it never runs into the status bar.
@@ -148,20 +150,22 @@ private fun AppBody(model: AppModel, shared: List<Uri>, consumeShared: () -> Uni
                     JourneySheet(j, model, close = { sheet = null }, confirm = confirm, edit = { sheet = Sheet.Edit(j.id) },
                         ticket = { if (dev.railwatch.shared.domain.hasTicket(j)) sheet = Sheet.Pass(j.id) else info = "To add the ticket, open the IRCTC PDF in Gmail or Files, tap Share and choose RailWatch." },
                         pnr = { if (j.pnr.length == 10) sheet = Sheet.Pnr(j.id) else info = "Add the 10-digit PNR with Edit first." },
-                        addTicket = { uris -> sheet = Sheet.Import(uris, j.id) }, bookAgain = { sheet = Sheet.BookAgain(j.id) })
+                        addTicket = { uris -> sheet = Sheet.Import(uris, j.id) }, bookAgain = { sheet = Sheet.BookAgain(j.id) },
+                        openPdf = { sheet = Sheet.Pdf(j.id, it) }, editLists = { sheet = Sheet.Lists })
                 }
                 is Sheet.Edit -> find(s.id)?.let { j -> EditJourneySheet(j, model, close = { sheet = Sheet.Journey(j.id) }, addTicket = { uris -> sheet = Sheet.Import(uris, j.id) }) }
                 Sheet.New -> NewJourneySheet(model) { sheet = null }
-                is Sheet.BookAgain -> find(s.id)?.let { j -> dev.railwatch.app.ui.screens.BookAgainSheet(j, model) { saved -> info = "Saved. It's in Journeys as Needs Booking."; sheet = Sheet.Journey(saved.id) } }
+                is Sheet.BookAgain -> find(s.id)?.let { j -> dev.railwatch.app.ui.screens.BookAgainSheet(j, model) { saved -> info = "Saved. It's in Trips as Needs Booking."; sheet = Sheet.Journey(saved.id) } }
                 is Sheet.Routine -> RoutineSheet(model, s.rule) { sheet = null }
                 is Sheet.Import -> ImportSheet(model, s.uris, s.forJourney) { msg -> sheet = null; if (msg.isNotEmpty()) { info = msg } }
-                is Sheet.Pass -> find(s.id)?.let { j -> j.attachments?.firstOrNull { it.type == "application/pdf" }?.let { f -> TicketPass(j, f, model) { sheet = Sheet.Pdf(j.id, f.id) } } }
+                is Sheet.Pass -> find(s.id)?.let { j -> dev.railwatch.shared.domain.ticketPdf(j)?.let { f -> TicketPass(j, f, model) { sheet = Sheet.Pdf(j.id, f.id) } } }
                 is Sheet.Pdf -> find(s.id)?.attachments?.firstOrNull { it.id == s.file }?.let { PdfPages(model, it) }
                 Sheet.Add -> dev.railwatch.app.ui.screens.AddSheet(
                     journey = { sheet = Sheet.New }, routine = { sheet = Sheet.Routine(null) },
                     timeOff = { sheet = Sheet.TimeOff(null) },
                     ticket = { uris -> sheet = if (uris.isEmpty()) null else Sheet.Import(uris) })
                 Sheet.Inbox -> dev.railwatch.app.ui.screens.InboxSheet { id -> sheet = Sheet.Journey(id) }
+                Sheet.Lists -> dev.railwatch.app.ui.screens.ChecklistsSheet(model)
                 is Sheet.TimeOff -> dev.railwatch.app.ui.screens.TimeOffSheet(model, s.range) { msg -> sheet = null; info = msg }
                 is Sheet.Pnr -> find(s.id)?.let { dev.railwatch.app.ui.screens.PnrSheet(it, model, confirm) { sheet = Sheet.Journey(it.id) } }
                 is Sheet.Booking -> find(s.id)?.let { dev.railwatch.app.ui.screens.BookingDaySheet(it, model) { sheet = null } }

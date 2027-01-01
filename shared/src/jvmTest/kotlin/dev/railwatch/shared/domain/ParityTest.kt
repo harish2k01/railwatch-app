@@ -74,7 +74,7 @@ class ParityTest {
     }
 
     @Test fun repairsStationSuffix() {
-        val p = Planner(journeys = listOf(Journey(id = "x", from = "MADURAI JN. - MDU", to = "CHENNAI EGMORE - MS", date = "2027-01-01", departure = "20:00")))
-        assertEquals("MDU" to "MS", reconcileLifecycle(p, "2026-11-11").journeys[0].let { it.from to it.to })
+        val p = Planner(journeys = listOf(Journey(id = "x", from = "KANPUR CENTRAL. - CNB", to = "NEW DELHI - NDLS", date = "2027-01-01", departure = "20:00")))
+        assertEquals("CNB" to "NDLS", reconcileLifecycle(p, "2026-11-11").journeys[0].let { it.from to it.to })
     }
 }
